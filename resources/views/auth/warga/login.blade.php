@@ -5,8 +5,8 @@
 @section('content')
 <div class="min-h-[calc(100vh-280px)] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
     <div class="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div class="w-14 h-14 rounded-2xl bg-slate-900 flex items-center justify-center text-white mx-auto shadow-md mb-4">
-            <i class="fa-solid fa-users text-2xl text-sky-400"></i>
+        <div class="w-14 h-14 rounded-2xl navy-gradient flex items-center justify-center text-white mx-auto shadow-md mb-4">
+            <i class="fa-solid fa-users text-2xl text-white"></i>
         </div>
         <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Masuk Portal SIGAP</h2>
         <p class="text-xs text-slate-500 mt-1">Sistem Informasi Pelaporan Kerusakan Jalan (SIGAP) Kab. Jember</p>
@@ -92,7 +92,7 @@
                 </div>
 
                 <div class="pt-2">
-                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-2">
+                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl navy-gradient hover:opacity-95 text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-2">
                         <span>Masuk ke Akun SIGAP</span>
                         <i class="fa-solid fa-arrow-right text-xs"></i>
                     </button>

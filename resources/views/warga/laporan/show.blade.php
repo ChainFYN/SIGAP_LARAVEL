@@ -158,7 +158,28 @@
 
                     <!-- STEP 2: VALIDASI KECAMATAN -->
                     <div class="relative pl-6">
-                        @if($laporan->validasi)
+                        @if($laporan->id_status == 4 || ($laporan->validasi && $laporan->validasi->status_valid === 'TIDAK_VALID'))
+                            <div class="absolute -left-[19px] top-0 w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center text-xs font-bold shadow-xs">
+                                <i class="fa-solid fa-xmark"></i>
+                            </div>
+                            <h3 class="text-xs font-extrabold text-red-700">Laporan Ditolak Kecamatan</h3>
+                            <p class="text-[11px] text-slate-600 mt-0.5">
+                                Diverifikasi oleh: <span class="font-bold text-slate-800">{{ $laporan->validasi->pengguna->nama_lengkap ?? 'Admin Kecamatan' }}</span>
+                            </p>
+                            @if($laporan->validasi && $laporan->validasi->catatan)
+                                <div class="bg-red-50 border border-red-200 rounded-lg p-2.5 mt-2 text-[11px] text-red-900">
+                                    <span class="font-bold block text-[10px] uppercase tracking-wider text-red-800 mb-0.5">Catatan Verifikasi (Alasan Penolakan):</span>
+                                    "{{ $laporan->validasi->catatan }}"
+                                </div>
+                            @else
+                                <p class="text-[11px] text-slate-500 mt-0.5">Laporan belum memenuhi kriteria atau merupakan jalan non-kabupaten.</p>
+                            @endif
+                            @if($laporan->validasi)
+                                <span class="text-[10px] text-slate-400 mt-1 block">
+                                    {{ $laporan->validasi->created_at->format('d M Y, H:i') }} WIB
+                                </span>
+                            @endif
+                        @elseif($laporan->validasi)
                             <div class="absolute -left-[19px] top-0 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shadow-xs">
                                 <i class="fa-solid fa-check"></i>
                             </div>
@@ -175,12 +196,6 @@
                             <span class="text-[10px] text-slate-400 mt-1 block">
                                 {{ $laporan->validasi->created_at->format('d M Y, H:i') }} WIB
                             </span>
-                        @elseif($laporan->id_status == 4)
-                            <div class="absolute -left-[19px] top-0 w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center text-xs font-bold shadow-xs">
-                                <i class="fa-solid fa-xmark"></i>
-                            </div>
-                            <h3 class="text-xs font-extrabold text-red-700">Laporan Ditolak</h3>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Laporan belum memenuhi kriteria atau merupakan jalan non-kabupaten.</p>
                         @else
                             <div class="absolute -left-[19px] top-0 w-8 h-8 rounded-full bg-amber-400 text-white flex items-center justify-center text-xs font-bold animate-pulse shadow-xs">
                                 <i class="fa-solid fa-clock"></i>
@@ -192,7 +207,13 @@
 
                     <!-- STEP 3: PENANGANAN PUPR -->
                     <div class="relative pl-6">
-                        @if($laporan->logProses && $laporan->logProses->count() > 0)
+                        @if($laporan->id_status == 4)
+                            <div class="absolute -left-[19px] top-0 w-8 h-8 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center text-xs font-bold">
+                                3
+                            </div>
+                            <h3 class="text-xs font-semibold text-slate-400">Pengerjaan Dinas PUPR</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Laporan ditolak oleh Kecamatan sehingga tidak diteruskan ke Dinas PUPR.</p>
+                        @elseif($laporan->logProses && $laporan->logProses->count() > 0)
                             <div class="absolute -left-[19px] top-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow-xs">
                                 <i class="fa-solid fa-screwdriver-wrench"></i>
                             </div>
@@ -208,7 +229,7 @@
                                     </div>
                                 @endforeach
                             </div>
-                        @elseif($laporan->id_status >= 2)
+                        @elseif(in_array($laporan->id_status, [2, 3]))
                             <div class="absolute -left-[19px] top-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow-xs">
                                 <i class="fa-solid fa-truck-pickup"></i>
                             </div>
@@ -234,11 +255,17 @@
                             <span class="text-[10px] text-slate-400 mt-1 block">
                                 {{ $laporan->updated_at->format('d M Y, H:i') }} WIB
                             </span>
+                        @elseif($laporan->id_status == 4)
+                            <div class="absolute -left-[19px] top-0 w-8 h-8 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center text-xs font-bold">
+                                4
+                            </div>
+                            <h3 class="text-xs font-semibold text-slate-400">Penyelesaian & Laporan PUPR</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Tahap penanganan dihentikan karena laporan ditolak.</p>
                         @else
                             <div class="absolute -left-[19px] top-0 w-8 h-8 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center text-xs font-bold">
                                 4
                             </div>
-                            <h3 class="text-xs font-semibold text-slate-400">Penyelesaian & BAST</h3>
+                            <h3 class="text-xs font-semibold text-slate-400">Penyelesaian & Laporan PUPR</h3>
                             <p class="text-[11px] text-slate-400 mt-0.5">Tahap akhir setelah rekonstruksi fisik tuntas.</p>
                         @endif
                     </div>

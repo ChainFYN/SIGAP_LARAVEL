@@ -80,12 +80,22 @@ class WargaAuthController extends Controller
             'telepon' => ['required', 'digits_between:11,12'],
             'id_desa' => ['required', 'exists:desa,id_desa'],
         ], [
+            'nik.required' => 'NIK wajib diisi.',
             'nik.digits' => 'NIK harus terdiri dari 16 digit angka.',
             'nik.unique' => 'NIK sudah terdaftar di sistem.',
+            'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format email yang dimasukkan tidak valid.',
+            'email.unique' => 'Email sudah terdaftar di sistem.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal terdiri dari 8 karakter.',
+            'password.max' => 'Kata sandi tidak boleh lebih dari 12 karakter.',
+            'password.confirmed' => 'Ulangi kata sandi tidak sama dengan kata sandi.',
+            'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
             'nama_lengkap.regex' => 'Nama lengkap hanya boleh berisi huruf.',
-            'telepon.digits_between' => 'Nomor telepon harus berupa angka antara 12-15 digit.',
-            'password.max' => 'Password tidak boleh lebih dari 12 karakter.',
+            'telepon.required' => 'Nomor WhatsApp / telepon wajib diisi.',
+            'telepon.digits_between' => 'Nomor telepon harus terdiri dari 11-12 digit angka.',
+            'id_desa.required' => 'Desa wajib dipilih.',
+            'id_desa.exists' => 'Desa yang dipilih tidak valid.',
         ]);
 
         $user = Pengguna::create([

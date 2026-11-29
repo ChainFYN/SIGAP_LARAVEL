@@ -5,8 +5,8 @@
 @section('content')
 <div class="py-12 px-4 sm:px-6 lg:px-8 max-w-2xl mx-auto">
     <div class="text-center mb-8">
-        <div class="w-14 h-14 rounded-2xl bg-slate-900 flex items-center justify-center text-white mx-auto shadow-md mb-4">
-            <i class="fa-solid fa-user-plus text-2xl text-emerald-400"></i>
+        <div class="w-14 h-14 rounded-2xl navy-gradient flex items-center justify-center text-white mx-auto shadow-md mb-4">
+            <i class="fa-solid fa-user-plus text-2xl text-white"></i>
         </div>
         <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Registrasi Akun Warga</h1>
         <p class="text-xs text-slate-500 mt-1">Daftarkan akun pelapor Anda untuk berpartisipasi dalam perbaikan infrastruktur jalan.</p>
@@ -164,8 +164,8 @@
             </div>
 
             <div class="pt-4">
-                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-user-check text-emerald-400"></i>
+                <button type="submit" class="w-full py-3 px-4 rounded-xl navy-gradient hover:opacity-95 text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-check text-white"></i>
                     <span>Daftarkan Akun Pelapor Warga</span>
                 </button>
             </div>
