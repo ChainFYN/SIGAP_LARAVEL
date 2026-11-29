@@ -12,14 +12,16 @@
         </div>
     </button>
 
-    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs relative overflow-hidden flex flex-col justify-between h-32 text-center">
+        <button type="button"
+        onclick="window.dispatchEvent(new CustomEvent('filter-laporan', { detail: 'diproses' })); document.getElementById('daftar-laporan').scrollIntoView({ behavior: 'smooth' });"
+        class="w-full bg-white rounded-2xl p-5 border border-slate-200 shadow-xs relative overflow-hidden flex flex-col justify-between h-32 text-center transition-all hover:shadow-md hover:border-[#0B4F6C] cursor-pointer">
         <div class="flex items-center justify-center">
-            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center">MENUNGGU VERIFIKASI KECAMATAN</div>
+            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center">MENUNGGU VALIDASI CAMAT</div>
         </div>
         <div class="flex items-center justify-center h-full">
             <div class="text-4xl font-extrabold text-slate-900">{{ $statistik['menunggu'] ?? 0 }}</div>
         </div>
-    </div>
+    </button>
 
         <button type="button"
         onclick="window.dispatchEvent(new CustomEvent('filter-laporan', { detail: 'selesai' })); document.getElementById('daftar-laporan').scrollIntoView({ behavior: 'smooth' });"
@@ -109,6 +111,10 @@
                         @if($laporan->status_bast === 'DITOLAK')
                             <span class="text-[10px] font-extrabold bg-rose-50 text-rose-700 px-2.5 py-0.5 rounded-full border border-rose-200 flex items-center gap-1">
                                 <i class="fa-solid fa-triangle-exclamation text-[9px]"></i> Di Proses ({{ $laporan->progres_persen }}% • Revisi Kecamatan)
+                            </span>
+                        @elseif($laporan->status_bast === 'SIAP_DIAJUKAN')
+                            <span class="text-[10px] font-extrabold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full border border-indigo-200 flex items-center gap-1">
+                                <i class="fa-solid fa-paper-plane text-[9px]"></i> Di Proses ({{ $laporan->progres_persen }}% • Siap Ajukan BAST)
                             </span>
                         @elseif($laporan->status_bast === 'MENUNGGU_VERIFIKASI')
                             <span class="text-[10px] font-extrabold bg-sky-50 text-sky-700 px-2.5 py-0.5 rounded-full border border-sky-200 flex items-center gap-1">
@@ -326,9 +332,6 @@
 
                     <!-- Footer Modal Penugasan -->
                     <div class="px-6 py-4 border-t border-slate-200 bg-slate-50/70 flex justify-end gap-2">
-                        <button type="button" onclick="document.getElementById('modal-tugaskan-laporan-{{ $laporan->id_laporan }}').classList.add('hidden')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-xl transition">
-                            Batal
-                        </button>
                         <button type="submit" @if(!isset($timTersedia) || $timTersedia->count() == 0) disabled @endif class="px-5 py-2 bg-[#a04a14] hover:bg-[#883d0f] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer">
                             Konfirmasi Penugasan
                         </button>

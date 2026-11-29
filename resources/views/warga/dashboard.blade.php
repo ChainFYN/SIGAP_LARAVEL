@@ -83,6 +83,7 @@
                 </span>
                 <span class="mt-4 text-[11px] font-bold uppercase tracking-wide text-slate-500">Langkah 1</span>
                 <h4 class="mt-1 text-sm font-extrabold text-slate-900">Buat Laporan</h4>
+                <h2 class="mt-1 text-xs font-bold text-slate-500">Sertakan foto kondisi jalan, alamat jalan, desa, dan kordinat GPS.</h2>
             </li>
 
             <li class="relative flex flex-col items-center text-center">
@@ -91,6 +92,8 @@
                 </span>
                 <span class="mt-4 text-[11px] font-bold uppercase tracking-wide text-amber-600">Langkah 2</span>
                 <h4 class="mt-1 text-sm font-extrabold text-slate-900">Validasi Kecamatan</h4>
+                <h2 class="mt-1 text-xs font-bold text-slate-500">Kecamatan memvalidasi kebenaran dan tingkat urgensi aduan.</h2>
+
             </li>
 
             <li class="relative flex flex-col items-center text-center">
@@ -99,6 +102,8 @@
                 </span>
                 <span class="mt-4 text-[11px] font-bold uppercase tracking-wide text-blue-600">Langkah 3</span>
                 <h4 class="mt-1 text-sm font-extrabold text-slate-900">Penanganan Dinas PUPR</h4>
+                <h2 class="mt-1 text-xs font-bold text-slate-500">Dinas PUPR memproses dengan menurunkan tim ke lokasi laporan.</h2>
+
             </li>
 
             <li class="relative flex flex-col items-center text-center">
@@ -107,6 +112,8 @@
                 </span>
                 <span class="mt-4 text-[11px] font-bold uppercase tracking-wide text-emerald-600">Langkah 4</span>
                 <h4 class="mt-1 text-sm font-extrabold text-slate-900">Selesai</h4>
+                <h2 class="mt-1 text-xs font-bold text-slate-500">Perbaikan telah selesai dan bukti bisa dilihat di detail laporan.</h2>
+
             </li>
         </ol>
     </section>

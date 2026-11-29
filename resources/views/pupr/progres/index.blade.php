@@ -234,6 +234,47 @@
         </div>
     </div>
 
+    <!-- PANEL AKSI ADMIN PUPR (PENGAJUAN BAST KE KECAMATAN) -->
+    <div class="mt-6 bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Status Input Mandor Lapangan</p>
+            <p class="text-sm font-bold text-slate-800 mt-1">
+                @if($currentPersen >= 100)
+                    <span class="text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i> Fisik Lapangan Telah Rampung 100%</span>
+                @else
+                    <span class="text-orange-600"><i class="fa-solid fa-person-digging mr-1"></i> Mandor Sedang Mengerjakan Fisik (Progres: {{ $currentPersen }}%)</span>
+                @endif
+            </p>
+        </div>
+
+        <div>
+            @if($currentPersen >= 100 && $laporan->status_bast === 'SIAP_DIAJUKAN')
+                <form action="{{ route('pupr.progres.ajukan-bast', $laporan->id_laporan) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin data fisik sudah sesuai dan siap diantarkan ke Kecamatan?')">
+                    @csrf
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane"></i> Ajukan Berkas BAST ke Kecamatan
+                    </button>
+                </form>
+            @elseif($laporan->status_bast === 'MENUNGGU_VERIFIKASI')
+                <span class="px-4 py-2 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-hourglass-half"></i> Sedang Ditinjau oleh Camat (Menunggu Verifikasi BAST)
+                </span>
+            @elseif($laporan->status_bast === 'DITOLAK')
+                <span class="px-4 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Ditolak Camat — Menunggu Revisi Mandor di Mobile
+                </span>
+            @elseif($laporan->status_bast === 'DIVERIFIKASI' || $laporan->id_status == 3)
+                <span class="px-4 py-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-check"></i> Proyek Telah Disetujui Camat &amp; Resmi Selesai
+                </span>
+            @else
+                <span class="text-xs text-slate-400 font-medium italic">
+                    *Tombol pengajuan BAST ke Kecamatan akan aktif setelah mandor menyelesaikan fisik 100% di mobile.
+                </span>
+            @endif
+        </div>
+    </div>
+
     <!-- RIWAYAT LOG PROGRES LAPANGAN -->
     <div class="mt-8 bg-white p-6 rounded-xl shadow-sm border border-slate-100">
         <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">

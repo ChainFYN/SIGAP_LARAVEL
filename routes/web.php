@@ -108,6 +108,7 @@ Route::prefix('pupr')->name('pupr.')->group(function () {
         Route::get('/progres', [ProgresController::class, 'index'])->name('progres.index');
         Route::get('/progres/{id}', [ProgresController::class, 'show'])->name('progres.show');
         Route::post('/progres/{id}', [ProgresController::class, 'update'])->name('progres.update');
+                Route::post('/progres/{id}/ajukan-bast', [ProgresController::class, 'ajukanBast'])->name('progres.ajukan-bast');
         Route::post('/laporan/{id}/tugaskan-tim', [TimLapanganController::class, 'tugaskanLaporan'])->name('laporan.tugaskan-tim');
 
         Route::get('/tim-lapangan', [TimLapanganController::class, 'index'])->name('tim-lapangan.index');

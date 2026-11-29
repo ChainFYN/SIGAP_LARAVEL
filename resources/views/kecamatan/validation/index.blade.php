@@ -8,11 +8,6 @@
     <!-- BREADCRUMB & HEADER -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
-            <nav class="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1">
-                <a href="{{ route('kecamatan.dashboard') }}" class="hover:text-slate-700 transition-colors">Halaman Utama</a>
-                <span>/</span>
-                <span class="text-slate-800">Validasi Laporan Masuk</span>
-            </nav>
             <div class="flex items-center gap-3">
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                     Pemeriksaan & Disposisi Aduan Warga

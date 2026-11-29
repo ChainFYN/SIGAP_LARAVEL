@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\LaporanController;
 use App\Http\Controllers\Api\MasterDataController;
+use App\Http\Controllers\Api\PuprApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // Profil & Logout
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    // API PUPR Tim Lapangan (Mobile)
+    Route::get('/pupr/tasks', [PuprApiController::class, 'index']);
+    Route::post('/pupr/tasks/{id}/progress', [PuprApiController::class, 'updateProgress']);
 
     // Master Data Form Laporan
     Route::get('/kategori', [MasterDataController::class, 'kategori']);

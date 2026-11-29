@@ -8,13 +8,6 @@
     <!-- BREADCRUMB & HEADER -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-            <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
-                <a href="{{ route('warga.dashboard') }}" class="hover:text-slate-900 transition">Beranda</a>
-                <span>/</span>
-                <a href="{{ route('warga.laporan.index') }}" class="hover:text-slate-900 transition">Riwayat Laporan</a>
-                <span>/</span>
-                <span class="text-slate-800 font-semibold">Detail Tiket</span>
-            </div>
             <div class="flex items-center gap-3">
                 <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight font-mono">
                     LP-{{ $laporan->created_at->format('Y') }}-{{ str_pad($laporan->id_laporan, 4, '0', STR_PAD_LEFT) }}
