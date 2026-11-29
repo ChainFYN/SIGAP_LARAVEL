@@ -22,7 +22,7 @@
                     </div>
                     <span class="text-[10px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-200">{{ $report->status->nama_status ?? 'Menunggu Validasi' }}</span>
                 </div>
-                <h3 class="text-sm font-extrabold text-slate-900 mb-1">Jl. {{ $report->jalan->nama_jalan ?? 'Tidak diketahui' }} ({{ $report->jalan->desa->nama_desa ?? '-' }})</h3>
+                <h3 class="text-sm font-extrabold text-slate-900 mb-1">{{ $report->jalan->nama_jalan ?? 'Tidak diketahui' }} ({{ $report->jalan->desa->nama_desa ?? '-' }})</h3>
                 <p class="text-[11px] text-slate-600 leading-relaxed mb-3">Kategori: <strong>{{ $report->kategori->nama_kategori ?? '-' }}</strong>. {{ Str::limit($report->deskripsi, 120) }}</p>
             </div>
 

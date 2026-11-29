@@ -53,7 +53,7 @@
                     </div>
 
                     <h3 class="text-sm font-extrabold text-slate-900 mb-1">
-                        Jl. {{ $item->jalan->nama_jalan ?? '-' }}
+                        {{ $item->jalan->nama_jalan ?? '-' }}
                         <span class="font-normal text-slate-500 text-xs">
                             ({{ $item->jalan->desa->nama_desa ?? '-' }}, Kec. {{ $item->jalan->desa->kecamatan->nama_kecamatan ?? '-' }})
                         </span>
