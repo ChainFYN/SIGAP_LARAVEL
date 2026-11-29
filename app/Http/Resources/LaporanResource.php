@@ -23,6 +23,20 @@ class LaporanResource extends JsonResource
             'tingkat_bahaya_badge' => $this->tingkat_bahaya_badge,
             'waktu_lapor' => $this->time_ago,
             'tanggal' => $this->created_at ? $this->created_at->format('d M Y, H:i') : null,
+            'created_at' => $this->created_at ? $this->created_at->toIso8601String() : null, // <-- TAMBAHKAN INI
+            
+            // Hitung persentase pengerjaan fisik
+            'progres_persen' => (function () {
+                if ($this->id_status == 3 || $this->status_bast === 'DIVERIFIKASI') {
+                    return 100;
+                }
+                $latestLog = $this->relationLoaded('logProses') ? $this->logProses->sortByDesc('created_at')->first() : null;
+                if ($latestLog && preg_match('/Progres\s*(\d+)%/i', $latestLog->catatan_update, $matches)) {
+                    return (int) $matches[1];
+                }
+                return 0;
+            })(),
+
 
             // Format koordinat GPS
             'koordinat' => [

@@ -19,7 +19,7 @@ class LaporanController extends Controller
     {
         $userId = $request->user()->id_pengguna;
 
-        $query = Laporan::with(['jalan.desa.kecamatan', 'kategori', 'status'])
+        $query = Laporan::with(['jalan.desa.kecamatan', 'kategori', 'status', 'logProses'])
             ->where('id_pengguna', $userId);
 
         // Filter opsional berdasarkan status jika dikirim dari Flutter

@@ -169,4 +169,32 @@ class ProgresController extends Controller
 
         return redirect()->route('pupr.progres.show', $id)->with('success', 'Update progres '.$persen.'% berhasil disimpan dan dipublikasikan!');
     }
+
+    /**
+     * Admin PUPR memvalidasi fisik 100% dan mengajukan berkas BAST ke Camat
+     */
+    public function ajukanBast(Request $request, $id)
+    {
+        if (! session()->has('pupr_id')) {
+            return redirect()->route('warga.login')->withErrors(['login' => 'Silakan login terlebih dahulu.']);
+        }
+
+        $laporan = Laporan::with(['jalan'])->findOrFail($id);
+
+        // Ubah status BAST menjadi menunggu verifikasi Camat
+        $laporan->status_bast = 'MENUNGGU_VERIFIKASI';
+        $laporan->save();
+
+        // Kirim Notifikasi Resmi ke Petugas Kecamatan / Camat (id_peran = 2)
+        $petugasKecamatan = Pengguna::where('id_peran', 2)->get();
+        Notification::send($petugasKecamatan, new LaporanKecamatanNotification(
+            'pengajuan_bast',
+            'Pengajuan Berkas BAST Baru (Fisik 100%)',
+            "Dinas PUPR telah merampungkan fisik 100% dan mengajukan berkas BAST untuk Laporan #LP-{$laporan->id_laporan}. Mohon diverifikasi.",
+            $laporan->id_laporan,
+            route('kecamatan.bast.index', ['ticket' => $laporan->id_laporan])
+        ));
+
+        return redirect()->route('pupr.dashboard')->with('success', 'Berkas BAST berhasil diajukan dan diantarkan ke Kecamatan!');
+    }
 }
