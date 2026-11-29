@@ -2,7 +2,15 @@
     @if($riwayatLaporan->isEmpty())
         <div class="p-12 text-center text-slate-400">
             <i class="fa-solid fa-clipboard-list text-4xl mb-3 text-slate-300"></i>
-            <p class="font-medium text-slate-600">Belum ada riwayat laporan pada tahapan 25% - 100%.</p>
+            <p class="font-medium text-slate-600">
+                @if(isset($timeFilter) && $timeFilter !== 'all')
+                    Belum ada riwayat laporan pada rentang waktu ini.
+                @elseif(isset($filterStatus) && $filterStatus !== 'semua')
+                    Belum ada riwayat laporan dengan filter progres ini.
+                @else
+                    Belum ada riwayat laporan penanganan.
+                @endif
+            </p>
         </div>
     @else
         <div class="overflow-x-auto">
@@ -39,8 +47,12 @@
                                                 Pengecekan
                                             @elseif($laporan->progres_persen == 50)
                                                 Persiapan Material
-                                            @else
+                                            @elseif($laporan->progres_persen == 75)
                                                 Pengerjaan Fisik
+                                            @elseif($laporan->progres_persen == 0)
+                                                Siap Dikerjakan
+                                            @else
+                                                Pengerjaan Lapangan
                                             @endif
                                         @elseif($laporan->status_validasi_100 === 'tervalidasi')
                                             Selesai (ACC)
@@ -54,7 +66,9 @@
                                 <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
                                     @php
                                         $barColor = 'bg-amber-500';
-                                        if ($laporan->progres_persen >= 100) {
+                                        if ($laporan->progres_persen == 0) {
+                                            $barColor = 'bg-slate-300';
+                                        } elseif ($laporan->progres_persen >= 100) {
                                             if ($laporan->status_validasi_100 === 'tervalidasi') {
                                                 $barColor = 'bg-emerald-500';
                                             } elseif ($laporan->status_validasi_100 === 'tidak_tervalidasi') {
@@ -65,7 +79,7 @@
                                         }
                                     @endphp
                                     <div class="h-2.5 rounded-full transition-all duration-300 {{ $barColor }}"
-                                         @style(['width: ' . ((int) $laporan->progres_persen) . '%'])></div>
+                                         @style(['width: ' . max(4, (int) $laporan->progres_persen) . '%'])></div>
                                 </div>
                             </div>
                         </td>
@@ -94,6 +108,8 @@
                                         @endif
                                     </div>
                                 @endif
+                            @elseif($laporan->progres_persen == 0)
+                                <span class="text-xs text-slate-400 italic">Siap Dikerjakan</span>
                             @else
                                 <span class="text-xs text-slate-400 italic">Tahap Pengerjaan</span>
                             @endif
@@ -119,4 +135,3 @@
         </div>
     @endif
 </div>
-

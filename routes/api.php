@@ -4,18 +4,23 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\LaporanController;
 use App\Http\Controllers\Api\MasterDataController;
 use App\Http\Controllers\Api\PuprApiController;
+use App\Http\Controllers\Auth\PasswordResetOtpController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| 1. PUBLIC ROUTES (Hanya untuk Tamu / Form Registrasi)
+| 1. PUBLIC ROUTES (Hanya untuk Tamu / Form Registrasi / Lupa Password)
 |--------------------------------------------------------------------------
 */
 
 // Auth
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 Route::post('/register', [AuthController::class, 'register']);
+
+// Lupa & Reset Password (PUBLIC - Tidak Perlu Login)
+Route::post('/auth/forgot-password/send-otp', [PasswordResetOtpController::class, 'sendOtp']);
+Route::post('/auth/forgot-password/reset', [PasswordResetOtpController::class, 'resetPassword']);
 
 // Wilayah untuk Form Register Calon Warga di Flutter
 Route::get('/kecamatan', [MasterDataController::class, 'kecamatan']);

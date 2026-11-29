@@ -133,10 +133,35 @@ class DashboardController extends Controller
 
         $filterStatus = $request->query('status', 'semua'); // semua, 25-75, 100
         $search = $request->query('search', '');
+        $timeFilter = $request->query('waktu', 'all');
+
+        $applyTimeFilter = function ($query) use ($timeFilter) {
+            return match ($timeFilter) {
+                'hari_ini', 'today' => $query->where(function ($q) {
+                    $q->whereDate('updated_at', now()->today())
+                        ->orWhereDate('created_at', now()->today());
+                }),
+                'kemarin', 'yesterday' => $query->where(function ($q) {
+                    $q->whereDate('updated_at', now()->subDay()->toDateString())
+                        ->orWhereDate('created_at', now()->subDay()->toDateString());
+                }),
+                '1_minggu', 'minggu_ini', 'week' => $query->where(function ($q) {
+                    $q->where('updated_at', '>=', now()->subDays(7)->startOfDay())
+                        ->orWhere('created_at', '>=', now()->subDays(7)->startOfDay());
+                }),
+                '1_bulan', 'bulan_ini', 'month' => $query->where(function ($q) {
+                    $q->where('updated_at', '>=', now()->subDays(30)->startOfDay())
+                        ->orWhere('created_at', '>=', now()->subDays(30)->startOfDay());
+                }),
+                default => $query,
+            };
+        };
 
         // Ambil laporan yang statusnya diproses (2) atau selesai (3)
         $query = Laporan::with(['kategori', 'jalan.desa.kecamatan', 'pengguna', 'logProses', 'timLapangan'])
             ->whereIn('id_status', [2, 3]);
+
+        $query = $applyTimeFilter($query);
 
         if (! empty($search)) {
             $query->where(function ($q) use ($search) {
@@ -177,22 +202,39 @@ class DashboardController extends Controller
 
             return $laporan;
         })->filter(function ($laporan) {
-            // Ambil laporan dengan progres >= 25% atau yang sudah berstatus BAST/verifikasi
-            return ($laporan->progres_persen >= 25 && $laporan->progres_persen <= 100)
+            // Ambil laporan penanganan (0% - 100%) atau yang sudah berstatus BAST/verifikasi
+            return ($laporan->progres_persen >= 0 && $laporan->progres_persen <= 100)
                 || in_array($laporan->status_bast, ['MENUNGGU_VERIFIKASI', 'DITOLAK', 'DIVERIFIKASI'], true);
         });
 
-        // Filter tab: hanya yang sudah ACC Kecamatan (tervalidasi) masuk Selesai; 100% belum ACC tetap di Sedang Berjalan
-        if ($filterStatus === '25-75') {
+        // Filter dropdown progres: 0%, 25%, 50%, 75%, 100% belum di-acc, 100% sudah di-acc
+        if ($filterStatus === '0') {
+            $riwayatLaporan = $riwayatLaporan->filter(fn ($laporan) => (int) $laporan->progres_persen === 0);
+        } elseif ($filterStatus === '25') {
+            $riwayatLaporan = $riwayatLaporan->filter(fn ($laporan) => (int) $laporan->progres_persen === 25);
+        } elseif ($filterStatus === '50') {
+            $riwayatLaporan = $riwayatLaporan->filter(fn ($laporan) => (int) $laporan->progres_persen === 50);
+        } elseif ($filterStatus === '75') {
+            $riwayatLaporan = $riwayatLaporan->filter(fn ($laporan) => (int) $laporan->progres_persen === 75);
+        } elseif ($filterStatus === '100_belum_acc') {
+            $riwayatLaporan = $riwayatLaporan->filter(fn ($laporan) => (int) $laporan->progres_persen >= 100 && $laporan->status_validasi_100 !== 'tervalidasi');
+        } elseif ($filterStatus === '100_sudah_acc' || $filterStatus === '100') {
+            $riwayatLaporan = $riwayatLaporan->filter(fn ($laporan) => (int) $laporan->progres_persen >= 100 && $laporan->status_validasi_100 === 'tervalidasi');
+        } elseif ($filterStatus === '25-75') {
             $riwayatLaporan = $riwayatLaporan->filter(fn ($laporan) => $laporan->status_validasi_100 !== 'tervalidasi');
-        } elseif ($filterStatus === '100') {
-            $riwayatLaporan = $riwayatLaporan->where('status_validasi_100', 'tervalidasi');
         }
+
+        $viewData = [
+            'riwayatLaporan' => $riwayatLaporan,
+            'filterStatus' => $filterStatus,
+            'search' => $search,
+            'timeFilter' => $timeFilter,
+        ];
 
         if ($request->ajax()) {
-            return view('pupr.riwayat.partials.table', compact('riwayatLaporan', 'filterStatus', 'search'));
+            return view('pupr.riwayat.partials.table', $viewData);
         }
 
-        return view('pupr.riwayat.index', compact('riwayatLaporan', 'filterStatus', 'search'));
+        return view('pupr.riwayat.index', $viewData);
     }
 }
