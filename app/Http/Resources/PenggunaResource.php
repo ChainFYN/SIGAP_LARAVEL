@@ -30,6 +30,18 @@ class PenggunaResource extends JsonResource
                 'nama' => $this->peran->nama_peran ?? 'Warga',
             ],
 
+            // Info Tim Lapangan (khusus Mandor)
+            'id_tim' => $this->id_tim,
+            'tim' => $this->timLapangan ? [
+                'id' => $this->timLapangan->id_tim,
+                'nama_tim' => $this->timLapangan->nama_tim,
+                'jumlah_personel' => $this->timLapangan->jumlah_personel,
+                'status' => $this->timLapangan->status,
+                'wilayah' => $this->timLapangan->kecamatan
+                    ? 'Wilayah Kec. '.$this->timLapangan->kecamatan->nama_kecamatan
+                    : 'Wilayah Pemeliharaan Jember',
+            ] : null,
+
             // Domisili Warga
             'wilayah' => [
                 'id_desa' => $this->id_desa,

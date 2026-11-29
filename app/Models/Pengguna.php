@@ -23,6 +23,7 @@ class Pengguna extends Model
         'telepon',
         'id_peran',
         'id_desa',
+        'id_tim',
     ];
 
     protected $hidden = [
@@ -127,9 +128,15 @@ class Pengguna extends Model
         return $this->hasMany(Validasi::class, 'id_pengguna', 'id_pengguna');
     }
 
-    // Relasi ke LogProses (petugas PUPR yang update progress)
+    // Relasi ke LogProses (petugas PUPR/Mandor yang update progress)
     public function logProses()
     {
         return $this->hasMany(LogProses::class, 'id_pengguna', 'id_pengguna');
+    }
+
+    // Relasi ke Tim Lapangan (khusus akun Mandor lapangan)
+    public function timLapangan()
+    {
+        return $this->belongsTo(TimLapangan::class, 'id_tim', 'id_tim');
     }
 }

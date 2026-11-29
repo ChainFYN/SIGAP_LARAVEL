@@ -54,6 +54,10 @@ class WargaAuthController extends Controller
                 Session::put('kecamatan_name', $user->nama_lengkap);
 
                 return redirect()->route('kecamatan.dashboard');
+            } elseif ($user->id_peran == 5) {
+                return back()->withErrors([
+                    'login' => 'Akun Mandor / Tim Lapangan hanya digunakan untuk login di aplikasi mobile SIGAP.',
+                ]);
             }
 
             return back()->withErrors(['login' => 'Role tidak sesuai dengan akun Anda.']);

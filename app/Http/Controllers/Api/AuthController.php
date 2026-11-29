@@ -37,6 +37,14 @@ class AuthController extends Controller
             ], 401);
         }
 
+        // Aplikasi mobile hanya untuk Warga (1) dan Mandor / Tim Lapangan (5)
+        if (! in_array((int) $user->id_peran, [1, 5], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun Admin PUPR / Kecamatan hanya untuk portal Web. Gunakan akun Mandor atau Warga di aplikasi mobile.',
+            ], 403);
+        }
+
         // Buat Token Sanctum khusus untuk Flutter
         $token = $user->createToken('flutter-mobile-app')->plainTextToken;
 
@@ -44,7 +52,7 @@ class AuthController extends Controller
             'success' => true,
             'message' => 'Login berhasil!',
             'token' => $token,
-            'data' => new PenggunaResource($user->load('desa.kecamatan', 'peran')),
+            'data' => new PenggunaResource($user->load('desa.kecamatan', 'peran', 'timLapangan.kecamatan')),
         ], 200);
     }
 
@@ -88,7 +96,7 @@ class AuthController extends Controller
      */
     public function me(Request $request)
     {
-        $user = $request->user()->load('desa.kecamatan', 'peran');
+        $user = $request->user()->load('desa.kecamatan', 'peran', 'timLapangan.kecamatan');
 
         return response()->json([
             'success' => true,

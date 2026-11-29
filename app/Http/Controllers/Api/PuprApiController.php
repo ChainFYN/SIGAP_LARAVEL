@@ -13,13 +13,32 @@ use Illuminate\Support\Facades\Notification;
 
 class PuprApiController extends Controller
 {
+    private function rejectNonMandor(Request $request)
+    {
+        $user = $request->user();
+        if (! $user || (int) $user->id_peran !== 5) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Endpoint ini khusus akun Mandor / Tim Lapangan.',
+            ], 403);
+        }
+
+        return null;
+    }
+
     /**
-     * Mengambil daftar tugas penanganan jalan untuk PUPR Mobile
+     * Mengambil daftar tugas penanganan jalan untuk PUPR Mobile (filter per Tim Lapangan Mandor)
      * GET /api/pupr/tasks
      */
     public function index(Request $request)
     {
-        // Ambil laporan yang statusnya Diproses (2) atau Selesai (3)
+        if ($denied = $this->rejectNonMandor($request)) {
+            return $denied;
+        }
+
+        $user = $request->user();
+
+        // Ambil laporan yang statusnya Diproses (2) atau Selesai (3) khusus tim mandor yang login
         $query = Laporan::with([
             'jalan.desa.kecamatan',
             'kategori',
@@ -28,9 +47,17 @@ class PuprApiController extends Controller
             'timLapangan',
         ])->whereIn('id_status', [2, 3]);
 
+        if ($user->id_tim) {
+            $query->where('id_tim', $user->id_tim);
+        } else {
+            $query->whereRaw('1 = 0');
+        }
+
         // Filter tab status jika dikirim: 'dikerjakan', 'selesai'
         if ($request->query('tab') === 'selesai') {
-            $query->where('id_status', 3)->orWhere('status_bast', 'DIVERIFIKASI');
+            $query->where(function ($q) {
+                $q->where('id_status', 3)->orWhere('status_bast', 'DIVERIFIKASI');
+            });
         }
 
         $laporanList = $query->orderBy('updated_at', 'desc')->get();
@@ -86,6 +113,8 @@ class PuprApiController extends Controller
                 'foto_awal_url' => $laporan->foto_url,
                 'foto_progres_url' => $latestLog?->foto_selesai_url,
                 'update_terakhir' => $latestLog ? $latestLog->created_at->diffForHumans() : $laporan->created_at?->diffForHumans(),
+                'id_tim' => $laporan->id_tim,
+                'nama_tim' => $laporan->timLapangan?->nama_tim,
                 'no_bast' => $laporan->no_bast,
                 'status_bast' => $laporan->status_bast,
                 'catatan_bast' => $laporan->catatan_bast,
@@ -114,6 +143,12 @@ class PuprApiController extends Controller
      */
     public function updateProgress(Request $request, $id)
     {
+        if ($denied = $this->rejectNonMandor($request)) {
+            return $denied;
+        }
+
+        $user = $request->user();
+
         $request->validate([
             'persentase_capaian' => 'required|numeric|min:0|max:100',
             'catatan' => 'nullable|string',
@@ -128,6 +163,13 @@ class PuprApiController extends Controller
         ]);
 
         $laporan = Laporan::with(['jalan', 'pengguna'])->findOrFail($id);
+
+        if (! $user->id_tim || (int) $laporan->id_tim !== (int) $user->id_tim) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Tugas ini tidak ditugaskan ke tim Anda.',
+            ], 403);
+        }
         $persen = (int) $request->persentase_capaian;
 
         $tahapanName = match ($persen) {
@@ -160,8 +202,8 @@ class PuprApiController extends Controller
 
         $logData = [
             'id_laporan' => $laporan->id_laporan,
-            'id_pengguna' => $request->user()->id_pengguna,
-            'id_tim' => $laporan->id_tim ?? 1,
+            'id_pengguna' => $user->id_pengguna,
+            'id_tim' => $user->id_tim,
             'id_status' => $laporan->id_status,
             'catatan_update' => $catatanUpdate,
         ];

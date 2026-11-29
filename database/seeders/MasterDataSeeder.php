@@ -26,6 +26,7 @@ class MasterDataSeeder extends Seeder
             ['id_peran' => 2, 'nama_peran' => 'Kecamatan', 'created_at' => now(), 'updated_at' => now()],
             ['id_peran' => 3, 'nama_peran' => 'PUPR', 'created_at' => now(), 'updated_at' => now()],
             ['id_peran' => 4, 'nama_peran' => 'Super Admin', 'created_at' => now(), 'updated_at' => now()],
+            ['id_peran' => 5, 'nama_peran' => 'Mandor', 'created_at' => now(), 'updated_at' => now()],
         ]);
 
         // Kecamatan Jember: Kaliwates, Sumbersari, Patrang

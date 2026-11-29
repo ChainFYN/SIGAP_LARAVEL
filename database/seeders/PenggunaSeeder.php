@@ -52,6 +52,22 @@ class PenggunaSeeder extends Seeder
             ]
         );
 
+        // Update atau create akun Mandor Lapangan (Mobile) untuk Tim 1..4
+        foreach (range(1, 4) as $timId) {
+            Pengguna::updateOrCreate(
+                ['email' => "mandor{$timId}@gmail.com"],
+                [
+                    'nik' => null,
+                    'password' => Hash::make('12345678'),
+                    'nama_lengkap' => "Mandor Tim {$timId}",
+                    'telepon' => '08123456789'.($timId + 2),
+                    'id_peran' => 5,
+                    'id_desa' => null,
+                    'id_tim' => $timId,
+                ]
+            );
+        }
+
         $this->command->info('Users updated/created.');
     }
 }

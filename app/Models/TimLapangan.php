@@ -31,4 +31,9 @@ class TimLapangan extends Model
     {
         return $this->hasMany(LogProses::class, 'id_tim', 'id_tim');
     }
+
+    public function pengguna()
+    {
+        return $this->hasMany(Pengguna::class, 'id_tim', 'id_tim');
+    }
 }
