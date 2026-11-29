@@ -239,9 +239,6 @@
 
                 <!-- Footer Modal Detail -->
                 <div class="px-6 py-4 border-t border-slate-200 bg-slate-50/70 flex justify-between items-center">
-                    <button type="button" onclick="document.getElementById('modal-detail-{{ $laporan->id_laporan }}').classList.add('hidden')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-xl transition">
-                        Tutup
-                    </button>
                     @if($laporan->timLapangan && $laporan->tahap_progres !== 'selesai' && $laporan->progres_persen < 100)
                     <a href="{{ route('pupr.progres.show', $laporan->id_laporan) }}" class="px-4 py-2 bg-[#0f1b33] hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5">
                         <i class="fa-solid fa-pen-to-square text-[10px]"></i> Update Progres Lapangan
@@ -320,9 +317,6 @@
 
                     <!-- Footer Modal Penugasan -->
                     <div class="px-6 py-4 border-t border-slate-200 bg-slate-50/70 flex justify-end gap-2">
-                        <button type="button" onclick="document.getElementById('modal-tugaskan-laporan-{{ $laporan->id_laporan }}').classList.add('hidden')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-xl transition">
-                            Batal
-                        </button>
                         <button type="submit" @if(!isset($timTersedia) || $timTersedia->count() == 0) disabled @endif class="px-5 py-2 bg-[#a04a14] hover:bg-[#883d0f] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer">
                             Konfirmasi Penugasan
                         </button>
