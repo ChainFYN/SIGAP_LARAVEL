@@ -73,6 +73,12 @@ class TimLapanganController extends Controller
                 if ($activeLaporan->id_status == 1) {
                     $persen = 0;
                     $statusName = 'Menunggu Validasi';
+                } elseif ($activeLaporan->status_bast === 'DITOLAK') {
+                    $statusName = 'Revisi Kecamatan';
+                } elseif ($activeLaporan->status_bast === 'MENUNGGU_VERIFIKASI') {
+                    $statusName = 'Menunggu ACC Kecamatan';
+                } elseif ($activeLaporan->id_status == 3 || $activeLaporan->status_bast === 'DIVERIFIKASI') {
+                    $statusName = 'Selesai (ACC)';
                 }
 
                 $activeLaporan->progres_persen = $persen;

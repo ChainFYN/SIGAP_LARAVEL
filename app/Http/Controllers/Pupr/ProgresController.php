@@ -35,22 +35,79 @@ class ProgresController extends Controller
             ->findOrFail($id);
 
         // Ambil riwayat log terakhir untuk mengetahui progress terkini
-        $latestLog = $laporan->logProses()->latest()->first();
+        $latestLog = $laporan->logProses()->latest('id_log')->first();
 
         $currentPersen = 0;
         $currentStatus = 0;
-        if ($latestLog && preg_match('/Progres\s*(\d+)%/i', $latestLog->catatan_update, $matches)) {
-            $currentPersen = (int) $matches[1];
-            $currentStatus = match (true) {
-                $currentPersen >= 100 => 4,
-                $currentPersen >= 75 => 3,
-                $currentPersen >= 50 => 2,
-                $currentPersen >= 25 => 1,
-                default => 0,
-            };
+        $parsedSpec = [
+            'catatan' => null,
+            'metode' => null,
+            'volume' => null,
+            'asphalt' => null,
+            'emulsi' => null,
+            'agregat' => null,
+            'anggaran' => null,
+            'target' => null,
+        ];
+
+        if ($latestLog) {
+            $updateText = (string) $latestLog->catatan_update;
+            if (preg_match('/Progres\s*(\d+)%/i', $updateText, $matches)) {
+                $currentPersen = (int) $matches[1];
+                $currentStatus = match (true) {
+                    $currentPersen >= 100 => 4,
+                    $currentPersen >= 75 => 3,
+                    $currentPersen >= 50 => 2,
+                    $currentPersen >= 25 => 1,
+                    default => 0,
+                };
+            }
+
+            // Ekstrak catatan & rincian spesifikasi teknis yang dikirim mandor
+            $parts = explode(' | ', $updateText, 2);
+            if (preg_match('/\):\s*(.+)$/', $parts[0], $catMatch)) {
+                $parsedSpec['catatan'] = trim($catMatch[1]);
+            }
+            if (isset($parts[1])) {
+                foreach (explode(' • ', $parts[1]) as $segment) {
+                    $segment = trim($segment);
+                    if (str_starts_with($segment, 'Metode: ')) {
+                        $parsedSpec['metode'] = trim(substr($segment, 8));
+                    } elseif (str_starts_with($segment, 'Volume: ')) {
+                        $parsedSpec['volume'] = trim(substr($segment, 8));
+                    } elseif (str_starts_with($segment, 'Anggaran: ')) {
+                        $parsedSpec['anggaran'] = trim(substr($segment, 10));
+                    } elseif (str_starts_with($segment, 'Target: ')) {
+                        $parsedSpec['target'] = trim(substr($segment, 8));
+                    } elseif (str_starts_with($segment, 'Material: ')) {
+                        $matText = substr($segment, 10);
+                        if (preg_match('/Aspal\s+([\d.,]+)\s*Ton/i', $matText, $m)) {
+                            $parsedSpec['asphalt'] = $m[1];
+                        }
+                        if (preg_match('/Emulsi\s+([\d.,]+)\s*L/i', $matText, $m)) {
+                            $parsedSpec['emulsi'] = $m[1];
+                        }
+                        if (preg_match('/Agregat\s+([\d.,]+)\s*M/i', $matText, $m)) {
+                            $parsedSpec['agregat'] = $m[1];
+                        }
+                    }
+                }
+            }
         }
 
-        return view('pupr.progres.index', compact('laporan', 'latestLog', 'currentPersen', 'currentStatus'));
+        $latestFotoProgres = $laporan->logProses
+            ->whereNotNull('url_foto_selesai')
+            ->sortByDesc('id_log')
+            ->first()?->url_foto_selesai;
+
+        return view('pupr.progres.index', compact(
+            'laporan',
+            'latestLog',
+            'currentPersen',
+            'currentStatus',
+            'parsedSpec',
+            'latestFotoProgres'
+        ));
     }
 
     public function update(Request $request, $id)

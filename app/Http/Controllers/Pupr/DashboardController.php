@@ -55,12 +55,11 @@ class DashboardController extends Controller
             }
 
             // Kategori tahapan:
-            // 25% - 75% termasuk diproses
-            // >= 100% atau status 3 termasuk selesai
-            // < 25% (0%) termasuk siap dikerjakan
-            if ($persen >= 100 || $laporan->id_status == 3) {
+            // Hanya masuk 'selesai' jika sudah di-ACC Kecamatan (id_status == 3 atau status_bast === 'DIVERIFIKASI')
+            // Laporan 100% yang masih MENUNGGU_VERIFIKASI atau DITOLAK tetap berada di 'diproses'
+            if ($laporan->id_status == 3 || $laporan->status_bast === 'DIVERIFIKASI') {
                 $tahap = 'selesai';
-            } elseif ($persen >= 25) {
+            } elseif ($persen >= 25 || $laporan->status_bast === 'MENUNGGU_VERIFIKASI' || $laporan->status_bast === 'DITOLAK') {
                 $tahap = 'diproses';
             } else {
                 $tahap = 'siap_dikerjakan';
@@ -178,15 +177,16 @@ class DashboardController extends Controller
 
             return $laporan;
         })->filter(function ($laporan) {
-            // Hanya ambil laporan dengan progres 25% sampai 100%
-            return $laporan->progres_persen >= 25 && $laporan->progres_persen <= 100;
+            // Ambil laporan dengan progres >= 25% atau yang sudah berstatus BAST/verifikasi
+            return ($laporan->progres_persen >= 25 && $laporan->progres_persen <= 100)
+                || in_array($laporan->status_bast, ['MENUNGGU_VERIFIKASI', 'DITOLAK', 'DIVERIFIKASI'], true);
         });
 
-        // Filter tab jika dipilih
+        // Filter tab: hanya yang sudah ACC Kecamatan (tervalidasi) masuk Selesai; 100% belum ACC tetap di Sedang Berjalan
         if ($filterStatus === '25-75') {
-            $riwayatLaporan = $riwayatLaporan->where('progres_persen', '<', 100);
+            $riwayatLaporan = $riwayatLaporan->filter(fn ($laporan) => $laporan->status_validasi_100 !== 'tervalidasi');
         } elseif ($filterStatus === '100') {
-            $riwayatLaporan = $riwayatLaporan->where('progres_persen', '>=', 100);
+            $riwayatLaporan = $riwayatLaporan->where('status_validasi_100', 'tervalidasi');
         }
 
         if ($request->ajax()) {

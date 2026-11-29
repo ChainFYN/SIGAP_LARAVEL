@@ -103,12 +103,22 @@
                     </div>
                     @if($laporan->tahap_progres === 'selesai')
                         <span class="text-[10px] font-extrabold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
-                            <i class="fa-solid fa-check-double text-[9px]"></i> Selesai ({{ $laporan->progres_persen }}%)
+                            <i class="fa-solid fa-check-double text-[9px]"></i> Selesai ACC ({{ $laporan->progres_persen }}%)
                         </span>
                     @elseif($laporan->tahap_progres === 'diproses')
-                        <span class="text-[10px] font-extrabold bg-amber-50 text-amber-700 px-2.5 py-0.5 rounded-full border border-amber-200 flex items-center gap-1">
-                            <i class="fa-solid fa-spinner fa-spin-pulse text-[9px]"></i> Di Proses ({{ $laporan->progres_persen }}%)
-                        </span>
+                        @if($laporan->status_bast === 'DITOLAK')
+                            <span class="text-[10px] font-extrabold bg-rose-50 text-rose-700 px-2.5 py-0.5 rounded-full border border-rose-200 flex items-center gap-1">
+                                <i class="fa-solid fa-triangle-exclamation text-[9px]"></i> Di Proses ({{ $laporan->progres_persen }}% • Revisi Kecamatan)
+                            </span>
+                        @elseif($laporan->status_bast === 'MENUNGGU_VERIFIKASI')
+                            <span class="text-[10px] font-extrabold bg-sky-50 text-sky-700 px-2.5 py-0.5 rounded-full border border-sky-200 flex items-center gap-1">
+                                <i class="fa-solid fa-hourglass-half text-[9px]"></i> Di Proses ({{ $laporan->progres_persen }}% • Menunggu ACC)
+                            </span>
+                        @else
+                            <span class="text-[10px] font-extrabold bg-amber-50 text-amber-700 px-2.5 py-0.5 rounded-full border border-amber-200 flex items-center gap-1">
+                                <i class="fa-solid fa-spinner fa-spin-pulse text-[9px]"></i> Di Proses ({{ $laporan->progres_persen }}%)
+                            </span>
+                        @endif
                     @else
                         <span class="text-[10px] font-bold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full border border-blue-200 flex items-center gap-1">
                             <i class="fa-solid fa-file-circle-check text-[9px]"></i> Siap Dikerjakan (0%)
@@ -140,11 +150,9 @@
                         <button onclick="document.getElementById('modal-detail-{{ $laporan->id_laporan }}').classList.remove('hidden')" class="px-3 py-1.5 text-[10px] font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer">Detail Laporan</button>
 
                         @if($laporan->timLapangan)
-                            @if($laporan->tahap_progres !== 'selesai' && $laporan->progres_persen < 100)
                             <a href="{{ route('pupr.progres.show', $laporan->id_laporan) }}" class="px-3 py-1.5 text-[10px] font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-xs transition-colors flex items-center gap-1">
-                                <i class="fa-solid fa-pen-to-square text-[9px]"></i> Update Progres
+                                <i class="fa-solid fa-eye text-[9px]"></i> Pantau Progres
                             </a>
-                            @endif
                         @else
                             @if(($timTersediaCount ?? 0) > 0)
                             <button type="button"
@@ -240,9 +248,9 @@
                     <button type="button" onclick="document.getElementById('modal-detail-{{ $laporan->id_laporan }}').classList.add('hidden')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-xl transition">
                         Tutup
                     </button>
-                    @if($laporan->timLapangan && $laporan->tahap_progres !== 'selesai' && $laporan->progres_persen < 100)
+                    @if($laporan->timLapangan)
                     <a href="{{ route('pupr.progres.show', $laporan->id_laporan) }}" class="px-4 py-2 bg-[#0f1b33] hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5">
-                        <i class="fa-solid fa-pen-to-square text-[10px]"></i> Update Progres Lapangan
+                        <i class="fa-solid fa-eye text-[10px]"></i> Pantau Progres Lapangan
                     </a>
                     @endif
                 </div>

@@ -17,11 +17,11 @@
             </button>
             <button type="button" onclick="filterRiwayat('25-75', this)"
                class="filter-riwayat-btn px-4 py-2 rounded-lg transition-all {{ $filterStatus === '25-75' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                Sedang Berjalan (25% - 75%)
+                Sedang Berjalan / Menunggu ACC
             </button>
             <button type="button" onclick="filterRiwayat('100', this)"
                class="filter-riwayat-btn px-4 py-2 rounded-lg transition-all {{ $filterStatus === '100' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                Selesai (100%)
+                Selesai (ACC Kecamatan)
             </button>
         </div>
     </div>

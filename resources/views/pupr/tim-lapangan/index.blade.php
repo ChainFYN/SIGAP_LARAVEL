@@ -126,7 +126,13 @@
                                 <td class="py-5 px-6 text-center">
                                     @php
                                         $persenPenanganan = $laporan->progres_persen ?? 0;
-                                        if ($persenPenanganan >= 100) {
+                                        if ($laporan->status_bast === 'DITOLAK') {
+                                            $badgeCls = 'border-rose-300 bg-rose-50 text-rose-800';
+                                            $dotCls = 'bg-rose-500';
+                                        } elseif ($laporan->status_bast === 'MENUNGGU_VERIFIKASI') {
+                                            $badgeCls = 'border-sky-300 bg-sky-50 text-sky-800';
+                                            $dotCls = 'bg-sky-500';
+                                        } elseif ($laporan->id_status == 3 || $laporan->status_bast === 'DIVERIFIKASI') {
                                             $badgeCls = 'border-emerald-300 bg-[#f0fdf4] text-emerald-800';
                                             $dotCls = 'bg-emerald-500';
                                         } elseif ($persenPenanganan > 0) {
@@ -162,8 +168,8 @@
                                 <!-- AKSI -->
                                 <td class="py-5 px-6 text-center">
                                     <a href="{{ route('pupr.progres.show', $laporan->id_laporan) }}"
-                                       class="inline-flex items-center justify-center px-4 py-2.5 bg-[#0f1b33] hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition shadow-xs whitespace-nowrap">
-                                        Update Progres Lapangan
+                                       class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#0f1b33] hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition shadow-xs whitespace-nowrap">
+                                        <i class="fa-solid fa-eye text-[11px]"></i> Pantau Progres
                                     </a>
                                 </td>
                             @else
@@ -306,7 +312,7 @@
                     Tutup
                 </button>
                 <a href="{{ route('pupr.progres.show', $laporan->id_laporan) }}" class="px-4 py-2 bg-[#0f1b33] hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5">
-                    <i class="fa-solid fa-pen-to-square text-[10px]"></i> Update Progres Lapangan
+                    <i class="fa-solid fa-eye text-[10px]"></i> Pantau Progres Lapangan
                 </a>
             </div>
         </div>

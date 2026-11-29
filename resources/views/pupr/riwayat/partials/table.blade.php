@@ -34,15 +34,38 @@
                                 <div class="flex justify-between items-center mb-1 text-xs font-bold">
                                     <span class="text-slate-700">{{ $laporan->progres_persen }}%</span>
                                     <span class="text-[11px] text-slate-400">
-                                        @if($laporan->progres_persen == 25) Pengecekan
-                                        @elseif($laporan->progres_persen == 50) Persiapan Material
-                                        @elseif($laporan->progres_persen == 75) Pengerjaan Fisik
-                                        @else Selesai Lapangan @endif
+                                        @if($laporan->progres_persen < 100)
+                                            @if($laporan->progres_persen == 25)
+                                                Pengecekan
+                                            @elseif($laporan->progres_persen == 50)
+                                                Persiapan Material
+                                            @else
+                                                Pengerjaan Fisik
+                                            @endif
+                                        @elseif($laporan->status_validasi_100 === 'tervalidasi')
+                                            Selesai (ACC)
+                                        @elseif($laporan->status_validasi_100 === 'tidak_tervalidasi')
+                                            Revisi Kecamatan
+                                        @else
+                                            Menunggu ACC
+                                        @endif
                                     </span>
                                 </div>
                                 <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                                    <div class="h-2.5 rounded-full transition-all duration-300 {{ $laporan->progres_persen == 100 ? 'bg-emerald-500' : 'bg-amber-500' }}"
-                                         style="width: {{ $laporan->progres_persen }}%"></div>
+                                    @php
+                                        $barColor = 'bg-amber-500';
+                                        if ($laporan->progres_persen >= 100) {
+                                            if ($laporan->status_validasi_100 === 'tervalidasi') {
+                                                $barColor = 'bg-emerald-500';
+                                            } elseif ($laporan->status_validasi_100 === 'tidak_tervalidasi') {
+                                                $barColor = 'bg-rose-500';
+                                            } else {
+                                                $barColor = 'bg-sky-500';
+                                            }
+                                        }
+                                    @endphp
+                                    <div class="h-2.5 rounded-full transition-all duration-300 {{ $barColor }}"
+                                         @style(['width: ' . ((int) $laporan->progres_persen) . '%'])></div>
                                 </div>
                             </div>
                         </td>
@@ -67,7 +90,7 @@
                                             Tidak Tervalidasi
                                         </span>
                                         @if($laporan->catatan_bast)
-                                            <span class="text-[11px] text-rose-600 italic">"{{ Str::limit($laporan->catatan_bast, 35) }}"</span>
+                                            <span class="text-[11px] text-rose-600 italic">"{{ \Illuminate\Support\Str::limit($laporan->catatan_bast, 35) }}"</span>
                                         @endif
                                     </div>
                                 @endif
@@ -81,12 +104,12 @@
                             {{ $laporan->updated_at ? $laporan->updated_at->diffForHumans() : '-' }}
                         </td>
 
-                        <!-- Aksi Edit / Draft -->
+                        <!-- Aksi Pantau (View Only) -->
                         <td class="py-4 px-6 text-right">
                             <a href="{{ route('pupr.progres.show', $laporan->id_laporan) }}"
                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-xs {{ $laporan->status_validasi_100 === 'tidak_tervalidasi' ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white' }}">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                                {{ $laporan->status_validasi_100 === 'tidak_tervalidasi' ? 'Perbaiki / Edit' : 'Edit Draft' }}
+                                <i class="fa-solid fa-eye"></i>
+                                {{ $laporan->status_validasi_100 === 'tidak_tervalidasi' ? 'Lihat Revisi' : 'Lihat Progres' }}
                             </a>
                         </td>
                     </tr>

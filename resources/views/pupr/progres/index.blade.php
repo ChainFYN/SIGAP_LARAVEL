@@ -3,249 +3,236 @@
 @section('content')
 <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
 
+    @php
+        $initPersen = $currentPersen ?? 0;
+        $spec = $parsedSpec ?? [];
+    @endphp
+
     <!-- HEADER -->
-    <div class="mb-6">
-        <span class="inline-block bg-orange-100 text-orange-700 text-xs font-semibold px-2 py-1 rounded mb-2">SEDANG DIKERJAKAN PUPR</span>
-        <h2 class="text-2xl font-bold text-slate-900 p-1">Detail Penanganan Lapangan: {{ $laporan->jalan->nama_jalan ?? '-' }}</h2>
-        <p class="text-sm text-slate-500 mt-1 flex items-center">📍 Kec. {{ $laporan->jalan->desa->kecamatan->nama_kecamatan ?? '-' }}, Kab. Jember | 🕒 Update Terakhir: {{ $laporan->updated_at->format('d M Y, H:i') }} WIB</p>
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="inline-flex items-center gap-1.5 bg-slate-900 text-white text-[11px] font-bold px-2.5 py-1 rounded-md">
+                    <i class="fa-solid fa-eye text-[10px]"></i> VIEW ONLY — PANTAU PROGRES MANDOR
+                </span>
+                @if($laporan->timLapangan)
+                <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold px-2.5 py-1 rounded-md">
+                    <i class="fa-solid fa-users text-[10px]"></i> {{ $laporan->timLapangan->nama_tim }}
+                </span>
+                @endif
+                @if($laporan->status_bast === 'DIVERIFIKASI')
+                <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2.5 py-1 rounded-md">
+                    <i class="fa-solid fa-circle-check text-[10px]"></i> ACC Kecamatan (Selesai)
+                </span>
+                @elseif($laporan->status_bast === 'DITOLAK')
+                <span class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold px-2.5 py-1 rounded-md">
+                    <i class="fa-solid fa-triangle-exclamation text-[10px]"></i> Ditolak Kecamatan (Revisi Mandor)
+                </span>
+                @elseif($laporan->status_bast === 'MENUNGGU_VERIFIKASI')
+                <span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold px-2.5 py-1 rounded-md">
+                    <i class="fa-solid fa-hourglass-half text-[10px]"></i> Menunggu Verifikasi Kecamatan
+                </span>
+                @endif
+            </div>
+            <h2 class="text-2xl font-bold text-slate-900">Detail Penanganan Lapangan: {{ $laporan->jalan->nama_jalan ?? '-' }}</h2>
+            <p class="text-sm text-slate-500 mt-1 flex items-center gap-2">
+                <span><i class="fa-solid fa-location-dot text-slate-400 mr-1"></i> Kec. {{ $laporan->jalan->desa->kecamatan->nama_kecamatan ?? '-' }}, Kab. Jember</span>
+                <span>•</span>
+                <span><i class="fa-regular fa-clock text-slate-400 mr-1"></i> Update Terakhir: {{ $laporan->updated_at->format('d M Y, H:i') }} WIB</span>
+            </p>
+        </div>
+
+        <a href="{{ route('pupr.dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition shrink-0">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard
+        </a>
     </div>
 
-    @if($errors->any())
-    <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm font-semibold flex items-center gap-3">
-        <i class="fa-solid fa-triangle-exclamation text-red-600 text-lg"></i>
-        <div>
-            <p class="font-bold">Terjadi kendala saat menyimpan:</p>
-            <ul class="list-disc list-inside mt-1 text-xs">
-                @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+    <!-- INFO BANNER -->
+    <div class="mb-6 p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-blue-900 text-xs flex items-center gap-3">
+        <i class="fa-solid fa-mobile-screen-button text-blue-600 text-base shrink-0"></i>
+        <span>
+            Halaman ini bersifat <strong>View Only (Pantau)</strong> untuk Admin PUPR. Seluruh pengisian dan pembaruan progres fisik lapangan diinput langsung oleh <strong>Mandor Tim Lapangan</strong> melalui aplikasi mobile Flutter.
+        </span>
+    </div>
+
+    <!-- PESAN VERIFIKASI KECAMATAN (JIKA ADA) -->
+    @if($laporan->status_bast)
+    <div class="mb-6 p-4 rounded-xl border text-xs {{ $laporan->status_bast === 'DITOLAK' ? 'bg-rose-50 border-rose-200 text-rose-900' : ($laporan->status_bast === 'DIVERIFIKASI' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900') }}">
+        <div class="font-bold mb-1 flex items-center gap-2">
+            <i class="fa-solid {{ $laporan->status_bast === 'DITOLAK' ? 'fa-circle-xmark text-rose-600' : ($laporan->status_bast === 'DIVERIFIKASI' ? 'fa-circle-check text-emerald-600' : 'fa-clock text-amber-600') }}"></i>
+            <span>
+                @if($laporan->status_bast === 'DIVERIFIKASI')
+                    Verifikasi Kecamatan: Disetujui (ACC)
+                @elseif($laporan->status_bast === 'DITOLAK')
+                    Verifikasi Kecamatan: Ditolak (Menunggu Revisi Mandor)
+                @else
+                    Verifikasi Kecamatan: Menunggu Pemeriksaan
+                @endif
+            </span>
         </div>
+        @if($laporan->catatan_bast)
+            <p class="mt-1 leading-relaxed">{{ $laporan->catatan_bast }}</p>
+        @endif
     </div>
     @endif
 
-    @php
-        $initPersen = old('persentase_capaian', $currentPersen ?? 0);
-        $initStatus = old('status_pekerjaan_id', $currentStatus ?? 0);
-    @endphp
+    <!-- GRID LAYOUT UTAMA (2 Kolom Kiri, 1 Kolom Kanan) — VIEW ONLY -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-    <!-- FORM UTAMA -->
-    <form id="formProgres" action="{{ route('pupr.progres.update', $laporan->id_laporan) }}" method="POST" enctype="multipart/form-data">
-        @csrf
+        <!-- ================= KOLOM KIRI (Tahapan & Catatan Mandor) ================= -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-6">
+                    <h3 class="font-bold text-lg text-slate-800">Log Progres Lapangan (Dari Mandor)</h3>
+                    <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded bg-slate-100 text-slate-500">Read-Only</span>
+                </div>
 
-        <!-- GRID LAYOUT UTAMA (2 Kolom Kiri, 1 Kolom Kanan) -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- GRID 2 KOLOM: Tahapan & Persentase -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
 
-            <!-- ================= KOLOM KIRI (Form Log & Tahapan) ================= -->
-            <div class="lg:col-span-2 space-y-6">
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
-                    <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-6">
-                        <h3 class="font-bold text-lg text-slate-800">Form Update Log Progres Lapangan</h3>
-                    </div>
+                    <!-- Status Tahapan (Disabled / View Only) -->
+                    <div class="flex flex-col">
+                        <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Status Tahapan Pekerjaan</label>
 
-                    <!-- GRID 2 KOLOM: Tahapan & Persentase -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-
-                        <!-- Checkbox Berurutan -->
-                        <div class="flex flex-col">
-                            <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Status Tahapan Pekerjaan</label>
-
-                            <div class="space-y-3 bg-slate-50 p-5 rounded-xl border border-slate-200 flex-1">
-                                <label class="flex items-center space-x-3 cursor-pointer group">
-                                    <input type="checkbox" class="tahapan-checkbox form-checkbox h-5 w-5 text-teal-600 rounded border-slate-300 focus:ring-teal-500 transition-all cursor-pointer bg-white"
-                                           data-index="1" data-persen="25" onchange="aturUrutan(1)" {{ $initPersen >= 25 ? 'checked' : '' }}>
-                                    <span class="text-sm font-medium text-slate-700 group-hover:text-teal-700 transition-colors">Pengecekan Lokasi</span>
-                                </label>
-
-                                <label class="flex items-center space-x-3 cursor-pointer group">
-                                    <input type="checkbox" class="tahapan-checkbox form-checkbox h-5 w-5 text-teal-600 rounded border-slate-300 focus:ring-teal-500 transition-all cursor-pointer bg-white"
-                                           data-index="2" data-persen="50" onchange="aturUrutan(2)" {{ $initPersen >= 50 ? 'checked' : '' }}>
-                                    <span class="text-sm font-medium text-slate-700 group-hover:text-teal-700 transition-colors">Persiapan Material & Alat</span>
-                                </label>
-
-                                <label class="flex items-center space-x-3 cursor-pointer group">
-                                    <input type="checkbox" class="tahapan-checkbox form-checkbox h-5 w-5 text-teal-600 rounded border-slate-300 focus:ring-teal-500 transition-all cursor-pointer bg-white"
-                                           data-index="3" data-persen="75" onchange="aturUrutan(3)" {{ $initPersen >= 75 ? 'checked' : '' }}>
-                                    <span class="text-sm font-medium text-slate-700 group-hover:text-teal-700 transition-colors">Pengerjaan Fisik / Eksekusi</span>
-                                </label>
-
-                                <label class="flex items-center space-x-3 cursor-pointer group">
-                                    <input type="checkbox" class="tahapan-checkbox form-checkbox h-5 w-5 text-teal-600 rounded border-slate-300 focus:ring-teal-500 transition-all cursor-pointer bg-white"
-                                           data-index="4" data-persen="100" onchange="aturUrutan(4)" {{ $initPersen >= 100 ? 'checked' : '' }}>
-                                    <span class="text-sm font-medium text-slate-700 group-hover:text-teal-700 transition-colors">Selesai & Publikasi Progres</span>
-                                </label>
+                        <div class="space-y-3 bg-slate-50 p-5 rounded-xl border border-slate-200 flex-1">
+                            @php
+                                $steps = [
+                                    ['persen' => 25, 'label' => 'Pengecekan Lokasi (25%)'],
+                                    ['persen' => 50, 'label' => 'Persiapan Material & Alat (50%)'],
+                                    ['persen' => 75, 'label' => 'Pengerjaan Fisik / Eksekusi (75%)'],
+                                    ['persen' => 100, 'label' => 'Selesai & Publikasi Progres (100%)'],
+                                ];
+                            @endphp
+                            @foreach($steps as $step)
+                            <div class="flex items-center space-x-3">
+                                <input type="checkbox" disabled {{ $initPersen >= $step['persen'] ? 'checked' : '' }}
+                                       class="h-5 w-5 text-teal-600 rounded border-slate-300 bg-white cursor-not-allowed">
+                                <span class="text-sm font-medium {{ $initPersen >= $step['persen'] ? 'text-slate-900 font-semibold' : 'text-slate-400' }}">
+                                    {{ $step['label'] }}
+                                </span>
                             </div>
-
-                            <input type="hidden" name="status_pekerjaan_id" id="input_status" value="{{ $initStatus }}">
-                            <input type="hidden" name="persentase_capaian" id="input_persentase" value="{{ $initPersen }}">
-                        </div>
-
-                        <!-- Kotak Persentase -->
-                        <div class="flex flex-col">
-                            <label class="block text-xs font-bold text-transparent mb-2 uppercase tracking-wide select-none">Spacer</label>
-
-                            <div class="bg-orange-50/80 border border-orange-100 rounded-xl p-6 flex flex-col items-center justify-center text-center flex-1">
-                                <p class="text-sm font-bold text-orange-800 mb-3 uppercase tracking-wider">Persentase Capaian</p>
-                                <p id="teks_persentase" class="text-6xl font-black text-orange-600 transition-all duration-300 drop-shadow-sm">{{ $initPersen }}%</p>
-                            </div>
+                            @endforeach
                         </div>
                     </div>
 
-                    <!-- Catatan Teknis (Placeholder / Shadow Text) -->
-                    <div class="mb-2">
-                        <label for="catatan" class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Catatan Teknis Lapangan</label>
-                        <textarea id="catatan" name="catatan"
-                                  class="w-full border border-slate-300 rounded-xl p-4 text-sm h-28 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all placeholder-slate-400"
-                                  oninput="this.value = this.value.replace(/[^a-zA-Z0-9\s\n\r.,!?\-()]/g, '')"
-                                  placeholder="Ketik detail pengerjaan, kendala cuaca, atau informasi material yang digunakan di sini...">{{ old('catatan') }}</textarea>
+                    <!-- Kotak Persentase -->
+                    <div class="flex flex-col">
+                        <label class="block text-xs font-bold text-transparent mb-2 uppercase tracking-wide select-none">Spacer</label>
+
+                        <div class="bg-orange-50/80 border border-orange-100 rounded-xl p-6 flex flex-col items-center justify-center text-center flex-1">
+                            <p class="text-sm font-bold text-orange-800 mb-3 uppercase tracking-wider">Persentase Capaian</p>
+                            <p class="text-6xl font-black text-orange-600 drop-shadow-sm">{{ $initPersen }}%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Catatan Teknis Terbaru (View Only) -->
+                <div class="mb-2">
+                    <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Catatan Teknis Lapangan Terbaru</label>
+                    <div class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-700 min-h-24 leading-relaxed">
+                        {{ $spec['catatan'] ?? 'Belum ada catatan teknis yang dikirim oleh mandor lapangan.' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= KOLOM KANAN (Spesifikasi & Visual View Only) ================= -->
+        <div class="space-y-6">
+
+            <!-- Card: Spesifikasi Teknis (Read-Only) -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-lg text-slate-800">Spesifikasi Teknis</h3>
+                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-500">Read-Only</span>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <span class="block text-xs font-bold text-slate-500 mb-1">Metode Penanganan</span>
+                        <div class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-semibold text-slate-800">
+                            {{ $spec['metode'] ?? '-' }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block text-xs font-bold text-slate-500 mb-1">Volume Kerusakan & Dimensi</span>
+                        <div class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-semibold text-slate-800">
+                            {{ $spec['volume'] ?? '-' }}
+                        </div>
+                    </div>
+
+                    <!-- Material & Agregat Digunakan -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2.5">
+                        <span class="block text-xs font-bold text-slate-700 uppercase tracking-wide">Material & Agregat Digunakan</span>
+
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="text-slate-600 font-medium">Aspal Hotmix Laston AC-WC</span>
+                            <span class="font-bold text-slate-900">{{ $spec['asphalt'] ?? '0' }} Ton</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="text-slate-600 font-medium">Emulsi Tack Coat CRS-1</span>
+                            <span class="font-bold text-slate-900">{{ $spec['emulsi'] ?? '0' }} Liter</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="text-slate-600 font-medium">Lapis Pondasi Agregat Kelas A</span>
+                            <span class="font-bold text-slate-900">{{ $spec['agregat'] ?? '0' }} M³</span>
+                        </div>
+                    </div>
+
+                    <!-- Estimasi Anggaran & Target Selesai -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div class="bg-sky-50/70 border border-sky-200 rounded-lg p-3">
+                            <span class="block text-[11px] font-bold text-slate-500 mb-1">Estimasi Anggaran</span>
+                            <span class="text-xs font-extrabold text-slate-900">{{ $spec['anggaran'] ?? '-' }}</span>
+                        </div>
+                        <div class="bg-sky-50/70 border border-sky-200 rounded-lg p-3">
+                            <span class="block text-[11px] font-bold text-slate-500 mb-1">Target Selesai</span>
+                            <span class="text-xs font-extrabold text-slate-900">{{ $spec['target'] ?? '-' }}</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- ================= KOLOM KANAN (Spesifikasi & Visual Menjadi Form Input) ================= -->
-            <div class="space-y-6">
+            <!-- Card: Komparasi Visual Pengerjaan (View Only) -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                <h3 class="font-bold text-lg text-slate-800 mb-4">Komparasi Visual Pengerjaan</h3>
+                <div class="grid grid-cols-2 gap-4">
 
-                <!-- Card: Spesifikasi Teknis Berbentuk Form Input -->
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
-                    <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
-                        <h3 class="font-bold text-lg text-slate-800">Spesifikasi Teknis</h3>
+                    <!-- Kiri: Foto Progres Terbaru dari Mandor -->
+                    <div class="flex flex-col">
+                        <span class="block text-xs font-bold text-slate-700 mb-2">Foto Progres Mandor</span>
+                        <div class="flex-1 bg-slate-100 rounded-xl flex items-center justify-center text-xs text-slate-400 font-medium border border-slate-200 overflow-hidden relative h-32">
+                            @if(!empty($latestFotoProgres))
+                                <img src="{{ asset('storage/' . $latestFotoProgres) }}" alt="Foto Progres" class="absolute inset-0 w-full h-full object-cover">
+                            @else
+                                <div class="flex flex-col items-center justify-center text-center px-2">
+                                    <i class="fa-solid fa-camera text-2xl mb-1 opacity-50"></i>
+                                    <span class="text-[10px]">Belum ada foto progres</span>
+                                </div>
+                            @endif
+                        </div>
                     </div>
 
-                    <div class="space-y-4">
-                        <!-- Metode Penanganan -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Metode Penanganan</label>
-                            <select name="metode_penanganan" id="metode_penanganan" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none bg-white">
-                                <option value="Deep Patching & Hotmix Overlay" {{ old('metode_penanganan', 'Deep Patching & Hotmix Overlay') == 'Deep Patching & Hotmix Overlay' ? 'selected' : '' }}>Deep Patching & Hotmix Overlay</option>
-                                <option value="Full Depth Reclamation" {{ old('metode_penanganan') == 'Full Depth Reclamation' ? 'selected' : '' }}>Full Depth Reclamation</option>
-                                <option value="Patching Manual" {{ old('metode_penanganan') == 'Patching Manual' ? 'selected' : '' }}>Patching Manual</option>
-                            </select>
-                        </div>
-
-                        <!-- Volume Kerusakan -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Volume Kerusakan & Dimensi</label>
-                            <input type="text" name="volume_kerusakan" id="volume_kerusakan" value="{{ old('volume_kerusakan', '2.7 M³ (6m x 3m x 0.15m)') }}"
-                                   oninput="validateVolume(this)"
-                                   class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                            <p id="error_volume" class="text-red-500 text-[10px] mt-1 hidden"><i class="fa-solid fa-triangle-exclamation"></i> Exception: Hanya boleh diisi angka, huruf, kurung, dan tanda pangkat!</p>
-                        </div>
-
-                        <!-- Material & Agregat Digunakan -->
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide">MATERIAL & AGREGAT DIGUNAKAN:</label>
-
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs text-slate-600 font-medium">Aspal Hotmix Laston AC-WC</span>
-                                <div class="flex items-center gap-1 w-32">
-                                    <input type="number" min="0" step="0.1" name="material_asphalt" id="material_asphalt" value="{{ old('material_asphalt', '3.2') }}" oninput="checkNegativeMaterial(this)" class="w-full border border-slate-300 rounded p-1.5 text-xs text-right focus:outline-none focus:border-teal-500 bg-white">
-                                    <span class="text-xs text-slate-500 font-bold">Ton</span>
+                    <!-- Kanan: Foto Awal Warga -->
+                    <div class="flex flex-col">
+                        <span class="block text-xs font-bold text-slate-700 mb-2">Foto Awal Lapangan</span>
+                        <div class="flex-1 bg-slate-100 rounded-xl flex items-center justify-center text-xs text-slate-400 font-medium border border-slate-200 overflow-hidden relative h-32">
+                            @if($laporan->url_foto)
+                                <img src="{{ asset('storage/' . $laporan->url_foto) }}" alt="Foto Awal" class="absolute inset-0 w-full h-full object-cover">
+                            @else
+                                <div class="flex flex-col items-center justify-center">
+                                    <i class="fa-solid fa-image text-3xl mb-1 opacity-50"></i>
+                                    <span>Tidak ada foto</span>
                                 </div>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs text-slate-600 font-medium">Emulsi Tack Coat CRS-1</span>
-                                <div class="flex items-center gap-1 w-32">
-                                    <input type="number" min="0" name="material_emulsi" id="material_emulsi" value="{{ old('material_emulsi', '40') }}" oninput="checkNegativeMaterial(this)" class="w-full border border-slate-300 rounded p-1.5 text-xs text-right focus:outline-none focus:border-teal-500 bg-white">
-                                    <span class="text-xs text-slate-500 font-bold">Liter</span>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs text-slate-600 font-medium">Lapis Pondasi Agregat Kelas A</span>
-                                <div class="flex items-center gap-1 w-32">
-                                    <input type="number" min="0" step="0.1" name="material_agregat" id="material_agregat" value="{{ old('material_agregat', '3.0') }}" oninput="checkNegativeMaterial(this)" class="w-full border border-slate-300 rounded p-1.5 text-xs text-right focus:outline-none focus:border-teal-500 bg-white">
-                                    <span class="text-xs text-slate-500 font-bold">M³</span>
-                                </div>
-                            </div>
-                            <p id="error_material" class="text-red-500 text-[10px] mt-1 hidden"><i class="fa-solid fa-triangle-exclamation"></i> Exception: Material tidak boleh bernilai negatif!</p>
-                        </div>
-
-                        <!-- Estimasi Anggaran & Target Selesai -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Estimasi Anggaran (Rp)</label>
-                                <input type="text" name="estimasi_anggaran" id="estimasi_anggaran" value="{{ old('estimasi_anggaran') }}" placeholder="Contoh: 8.450.000" oninput="formatAnggaran(this)" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-teal-500 placeholder:font-normal placeholder:text-slate-400">
-                                <p id="error_anggaran" class="text-red-500 text-[10px] mt-1 hidden"><i class="fa-solid fa-triangle-exclamation"></i> Exception: Angka tidak boleh negatif!</p>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Target Selesai</label>
-                                <input type="date" name="target_selesai" id="target_selesai" value="{{ old('target_selesai') }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" onchange="validateDate(this)" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-teal-500 bg-white">
-                                <p id="error_target" class="text-red-500 text-[10px] mt-1 hidden"><i class="fa-solid fa-triangle-exclamation"></i> Exception: Tidak boleh memilih hari ini atau tanggal berlalu!</p>
-                            </div>
+                            @endif
                         </div>
                     </div>
+
                 </div>
-
-                <!-- Card: Komparasi Visual Pengerjaan -->
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
-                    <h3 class="font-bold text-lg text-slate-800 mb-4">Komparasi Visual Pengerjaan</h3>
-                    <div class="grid grid-cols-2 gap-4">
-
-                        <!-- Kiri: Input Foto Progres -->
-                        <div class="flex flex-col">
-                            <label class="block text-xs font-bold text-slate-700 mb-2">Upload Foto Progres</label>
-                            <label class="flex-1 border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 transition-colors rounded-xl flex flex-col items-center justify-center cursor-pointer p-4 group relative overflow-hidden h-32" id="upload-container">
-                                <div id="upload-placeholder" class="text-center">
-                                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-teal-500 mb-2 group-hover:scale-110 transition-transform"></i>
-                                    <p class="text-[10px] font-bold text-slate-700">Pilih atau Tarik Foto</p>
-                                    <p class="text-[9px] text-slate-400 mt-1">PNG/JPG Max 5MB</p>
-                                </div>
-                                <img id="upload-preview" src="#" alt="Preview" class="hidden absolute inset-0 w-full h-full object-cover z-10" />
-                                <input type="file" name="foto_progres" accept="image/png, image/jpeg" class="hidden" onchange="previewImage(this)">
-                            </label>
-                        </div>
-
-                        <!-- Kanan: Foto Awal -->
-                        <div class="flex flex-col">
-                            <label class="block text-xs font-bold text-slate-700 mb-2">Foto Awal Lapangan</label>
-                            <div class="flex-1 bg-slate-100 rounded-xl flex items-center justify-center text-xs text-slate-400 font-medium border border-slate-200 overflow-hidden relative h-32">
-                                @if($laporan->url_foto)
-                                    <img src="{{ asset('storage/' . $laporan->url_foto) }}" alt="Foto Awal" class="absolute inset-0 w-full h-full object-cover">
-                                @else
-                                    <div class="flex flex-col items-center justify-center">
-                                        <i class="fa-solid fa-image text-3xl mb-1 opacity-50"></i>
-                                        <span>Tidak ada foto</span>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-                <!-- SCRIPT PREVIEW GAMBAR -->
-                <script>
-                    function previewImage(input) {
-                        if (input.files && input.files[0]) {
-                            // Check file size (5MB = 5 * 1024 * 1024 bytes)
-                            if(input.files[0].size > 5242880) {
-                                alert("Ukuran file terlalu besar. Maksimal 5MB.");
-                                input.value = "";
-                                return;
-                            }
-
-                            var reader = new FileReader();
-                            reader.onload = function(e) {
-                                document.getElementById('upload-preview').src = e.target.result;
-                                document.getElementById('upload-preview').classList.remove('hidden');
-                                document.getElementById('upload-placeholder').classList.add('hidden');
-                            }
-                            reader.readAsDataURL(input.files[0]);
-                        }
-                    }
-                </script>
-
             </div>
-        </div>
 
-        <!-- Tombol Submit & Toggle Pop-up Bawah (Full Lebar Form) -->
-        <div class="mt-6 bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex justify-end">
-            <button type="button" id="btnSubmitForm" onclick="openModal()" class="w-full sm:w-auto bg-orange-500 text-white px-8 py-3 rounded-xl shadow-sm font-bold text-sm hover:bg-orange-600 transition-colors">
-                Simpan & Publikasikan Progres
-            </button>
         </div>
-    </form>
+    </div>
 
     <!-- RIWAYAT LOG PROGRES LAPANGAN -->
     <div class="mt-8 bg-white p-6 rounded-xl shadow-sm border border-slate-100">
@@ -263,7 +250,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-800">
-                            {{ $log->pengguna->nama_lengkap ?? 'Admin PUPR' }}
+                            {{ $log->pengguna->nama_lengkap ?? ($log->timLapangan->nama_tim ?? 'Mandor Lapangan') }}
                         </span>
                         <span class="text-xs font-bold text-slate-700">
                             {{ $log->catatan_update }}
@@ -284,186 +271,10 @@
         @else
         <div class="text-center py-8 text-slate-400 text-xs">
             <i class="fa-solid fa-clipboard-list text-3xl mb-2 text-slate-300 block"></i>
-            Belum ada log progres yang tercatat untuk laporan ini. Silakan centang tahapan dan isi formulir di atas.
+            Belum ada log progres yang dikirim oleh mandor tim lapangan untuk laporan ini.
         </div>
         @endif
     </div>
 
-    <!-- Include File Pop-Up (Show) -->
-    @include('pupr.progres.show')
-
 </main>
-
-<!-- SCRIPT LOGIKA CHECKBOX BERURUTAN -->
-<script>
-    function aturUrutan(clickedIndex) {
-        const checkboxes = document.querySelectorAll('.tahapan-checkbox');
-        const clickedCheckbox = document.querySelector(`.tahapan-checkbox[data-index="${clickedIndex}"]`);
-        const isChecking = clickedCheckbox.checked;
-
-        let targetIndex = isChecking ? clickedIndex : clickedIndex - 1;
-
-        let currentPersen = 0;
-        let currentStatus = 0;
-
-        checkboxes.forEach((cb) => {
-            const index = parseInt(cb.getAttribute('data-index'));
-            const persen = parseInt(cb.getAttribute('data-persen'));
-
-            if (index <= targetIndex) {
-                cb.checked = true;
-                currentPersen = persen;
-                currentStatus = index;
-            } else {
-                cb.checked = false;
-            }
-        });
-
-        document.getElementById('teks_persentase').innerText = currentPersen + '%';
-        document.getElementById('input_status').value = currentStatus;
-        document.getElementById('input_persentase').value = currentPersen;
-
-        // Ubah Teks Tombol
-        if(currentPersen === 100) {
-            document.getElementById('btnSubmitForm').innerText = 'Selesaikan & Buat Laporan';
-            if(document.getElementById('btnSubmitModal')) {
-                document.getElementById('btnSubmitModal').innerText = 'Selesaikan & Buat Laporan';
-            }
-        } else {
-            document.getElementById('btnSubmitForm').innerText = 'Simpan & Publikasikan Progres';
-            if(document.getElementById('btnSubmitModal')) {
-                document.getElementById('btnSubmitModal').innerText = 'Ya, Publikasikan Sekarang';
-            }
-        }
-    }
-</script>
-
-<!-- SCRIPT UNTUK VALIDASI VOLUME KERUSAKAN -->
-<script>
-    function validateVolume(input) {
-        // Karakter yang diizinkan: angka, huruf, spasi, titik, koma, x (perkalian),
-        // kurung buka/tutup, simbol pangkat unicode (²³¹⁰⁴⁵⁶⁷⁸⁹), dan tanda ^
-        const allowed = /^[0-9a-zA-Z\s.,x×()²³¹⁰⁴⁵⁶⁷⁸⁹^]*$/;
-
-        if (!allowed.test(input.value)) {
-            // Hapus karakter yang tidak diizinkan
-            input.value = input.value.replace(/[^0-9a-zA-Z\s.,x×()²³¹⁰⁴⁵⁶⁷⁸⁹^]/g, '');
-
-            // Tampilkan pesan error
-            document.getElementById('error_volume').classList.remove('hidden');
-
-            // Sembunyikan setelah 3 detik
-            setTimeout(() => {
-                document.getElementById('error_volume').classList.add('hidden');
-            }, 3000);
-        } else {
-            document.getElementById('error_volume').classList.add('hidden');
-        }
-    }
-</script>
-
-<!-- SCRIPT UNTUK FORMAT ANGGARAN & EXCEPTION NEGATIF -->
-<script>
-    function formatAnggaran(input) {
-        // Cek jika ada tanda negatif
-        if (input.value.includes('-')) {
-            document.getElementById('error_anggaran').classList.remove('hidden');
-            // Hapus tanda negatif langsung
-            input.value = input.value.replace(/-/g, '');
-
-            // Sembunyikan notif setelah 3 detik
-            setTimeout(() => {
-                document.getElementById('error_anggaran').classList.add('hidden');
-            }, 3000);
-        } else {
-            document.getElementById('error_anggaran').classList.add('hidden');
-        }
-
-        // Hapus semua karakter selain angka
-        let val = input.value.replace(/[^0-9]/g, '');
-
-        // Format dengan titik (Ribuan)
-        if (val !== '') {
-            input.value = new Intl.NumberFormat('id-ID').format(val);
-        } else {
-            input.value = '';
-        }
-    }
-
-    function validateDate(input) {
-        if(!input.value) return;
-
-        let selectedDate = new Date(input.value);
-        let minDate = new Date("{{ date('Y-m-d', strtotime('+1 day')) }}");
-
-        selectedDate.setHours(0,0,0,0);
-        minDate.setHours(0,0,0,0);
-
-        if (selectedDate < minDate) {
-            document.getElementById('error_target').classList.remove('hidden');
-            input.value = ""; // Reset value
-            setTimeout(() => {
-                document.getElementById('error_target').classList.add('hidden');
-            }, 3000);
-        } else {
-            document.getElementById('error_target').classList.add('hidden');
-        }
-    }
-
-    function checkNegativeMaterial(input) {
-        if (input.value.includes('-') || input.value < 0) {
-            document.getElementById('error_material').classList.remove('hidden');
-
-            // Hapus tanda negatif
-            input.value = Math.abs(input.value);
-            if(input.value == 0 || input.value === "") {
-                input.value = "";
-            }
-
-            // Sembunyikan notif setelah 3 detik
-            setTimeout(() => {
-                document.getElementById('error_material').classList.add('hidden');
-            }, 3000);
-        } else {
-            document.getElementById('error_material').classList.add('hidden');
-        }
-    }
-</script>
-
-<!-- SCRIPT UNTUK TOGGLE POP-UP DAN KIRIM DATA -->
-<script>
-    function openModal() {
-        // 1. Ambil data dari form log & tahapan
-        const persentase = document.getElementById('input_persentase').value;
-        const catatan = document.getElementById('catatan').value;
-
-        // 2. Ambil data dari form spesifikasi teknis menggunakan ID yang baru ditambahkan
-        const metode = document.getElementById('metode_penanganan').value;
-        const volume = document.getElementById('volume_kerusakan').value;
-        const asphalt = document.getElementById('material_asphalt').value;
-        const emulsi = document.getElementById('material_emulsi').value;
-        const agregat = document.getElementById('material_agregat').value;
-        const anggaran = document.getElementById('estimasi_anggaran').value;
-        const target = document.getElementById('target_selesai').value;
-
-        // 3. Masukkan nilai ke dalam elemen Pop-up (modal show.blade.php)
-        document.getElementById('modal_persentase').innerText = persentase + '%';
-        document.getElementById('modal_catatan').innerText = catatan ? catatan : '- Tidak ada catatan -';
-
-        document.getElementById('modal_metode').innerText = metode;
-        document.getElementById('modal_volume').innerText = volume;
-        document.getElementById('modal_asphalt').innerText = asphalt ? asphalt : '0';
-        document.getElementById('modal_emulsi').innerText = emulsi ? emulsi : '0';
-        document.getElementById('modal_agregat').innerText = agregat ? agregat : '0';
-        document.getElementById('modal_anggaran').innerText = anggaran ? 'Rp ' + anggaran : 'Rp 0';
-        document.getElementById('modal_target').innerText = target ? target : '-';
-
-        // 4. Tampilkan modal
-        document.getElementById('modalShow').classList.remove('hidden');
-    }
-
-    function closeModal() {
-        document.getElementById('modalShow').classList.add('hidden');
-    }
-</script>
 @endsection
