@@ -42,7 +42,7 @@
             </p>
         </div>
 
-        <a href="{{ route('pupr.dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition shrink-0">
+        <a href="{{ route('pupr.dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-blue-200 hover:bg-blue-50 text-blue-700 text-xs font-bold rounded-xl shadow-2xs transition shrink-0">
             <i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard
         </a>
     </div>

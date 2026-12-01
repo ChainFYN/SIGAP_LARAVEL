@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'SIGAP Warga | Kab. Jember')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-sigap.png') }}">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -267,19 +268,9 @@
         {{-- Centered Large SIGAP Diamond Logo & Compact Readable Title --}}
         <div class="relative z-10 flex flex-col items-center text-center px-10 pb-36 xl:pb-44 max-w-md">
             <div class="mb-3">
-                <svg viewBox="0 0 120 120" class="w-48 h-48 xl:w-60 xl:h-60 drop-shadow-[0_20px_35px_rgba(15,23,42,0.16)]" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M60 5 L115 60 L60 115 L5 60 Z" fill="#FDE047" stroke="#EAB308" stroke-width="3" stroke-linejoin="round"/>
-                    <path d="M60 15 L105 60 L60 105 L15 60 Z" fill="none" stroke="#1E293B" stroke-width="3.2" stroke-linejoin="round"/>
-                    <g transform="translate(60,60)" stroke="#1E293B" stroke-linecap="round" stroke-linejoin="round">
-                        <!-- Wrench -->
-                        <line x1="-15" y1="15" x2="14" y2="-14" stroke-width="4.8"/>
-                        <circle cx="16" cy="-16" r="6.5" fill="#FDE047" stroke-width="3.8"/>
-                        <line x1="17" y1="-17" x2="20" y2="-20" stroke="#FDE047" stroke-width="4.2"/>
-                        <!-- Screwdriver -->
-                        <line x1="-16" y1="-16" x2="15" y2="15" stroke-width="4.8"/>
-                        <path d="M-21 -12 L-12 -21 L-7 -16 L-16 -7 Z" fill="#1E293B"/>
-                    </g>
-                </svg>
+                <img src="{{ asset('images/logo-sigap.png') }}"
+                     alt="Logo SIGAP"
+                     class="w-48 h-48 xl:w-60 xl:h-60 object-contain drop-shadow-[0_20px_35px_rgba(15,23,42,0.16)]">
             </div>
 
             <div class="bg-[#FCFEFF]/85 backdrop-blur-[2px] px-5 py-2 rounded-2xl">
@@ -303,16 +294,9 @@
         <div class="w-full @yield('form_max_width', 'max-w-sm') mx-auto my-auto py-4">
             {{-- Mobile/Tablet Diamond SIGAP Logo (hidden on desktop since it sits in the left 2/3 panel) --}}
             <div class="mx-auto mb-4 w-20 h-20 flex items-center justify-center lg:hidden">
-                <svg viewBox="0 0 80 80" class="w-20 h-20 drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M40 4 L76 40 L40 76 L4 40 Z" fill="#FDE047" stroke="#EAB308" stroke-width="2" stroke-linejoin="round"/>
-                    <path d="M40 10 L70 40 L40 70 L10 40 Z" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>
-                    <g transform="translate(40,40)" stroke="#1E293B" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="-10" y1="10" x2="10" y2="-10" stroke-width="3.2"/>
-                        <circle cx="11" cy="-11" r="4.5" fill="#FDE047" stroke-width="2.6"/>
-                        <line x1="-11" y1="-11" x2="10" y2="10" stroke-width="3.2"/>
-                        <path d="M-14 -8 L-8 -14 L-5 -11 L-11 -5 Z" fill="#1E293B"/>
-                    </g>
-                </svg>
+                <img src="{{ asset('images/logo-sigap.png') }}"
+                     alt="Logo SIGAP"
+                     class="w-20 h-20 object-contain drop-shadow-md">
             </div>
             @yield('content')
         </div>

@@ -41,7 +41,7 @@
                         <i class="fa-solid fa-calendar-day"></i> Dilaporkan pada: {{ $report->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
                     </div>
                     <div class="flex items-center gap-2">
-                        <a href="{{ route('kecamatan.validation.index', ['ticket' => $report->id_laporan]) }}" class="px-4 py-1.5 text-[10px] font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-xs transition-colors">Validasi Laporan</a>
+                        <a href="{{ route('kecamatan.validation.index', ['ticket' => $report->id_laporan]) }}" class="px-4 py-1.5 text-[10px] font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition-colors">Validasi Laporan</a>
                     </div>
                 </div>
             </div>

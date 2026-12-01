@@ -19,11 +19,11 @@
 
         <div class="flex flex-wrap items-center gap-1.5 text-xs shrink-0">
             <a href="{{ route('kecamatan.bast.index', ['tab' => 'antrean', 'search' => $search, 'waktu' => $timeFilter]) }}"
-               class="px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap {{ $tab === 'antrean' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100' }}">
+               class="px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap {{ $tab === 'antrean' ? 'bg-blue-600 text-white shadow-xs' : 'bg-white text-blue-700 border border-blue-200 hover:bg-blue-50' }}">
                 Antrean Laporan PUPR ({{ $antreanCount }})
             </a>
             <a href="{{ route('kecamatan.bast.index', ['tab' => 'selesai', 'search' => $search, 'waktu' => $timeFilter]) }}"
-               class="px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap {{ $tab === 'selesai' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100' }}">
+               class="px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap {{ $tab === 'selesai' ? 'bg-blue-600 text-white shadow-xs' : 'bg-white text-blue-700 border border-blue-200 hover:bg-blue-50' }}">
                 Selesai ({{ $selesaiCount }})
             </a>
             @if($tab === 'antrean' && $laporan_bast->where('tingkat_bahaya', 'Bahaya Tinggi')->count() > 0)
@@ -284,7 +284,7 @@
             <!-- Form Action Button -->
             <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
                 <button type="submit" 
-                        :class="decisionAction === 'acc' ? 'bg-amber-500 hover:bg-amber-600' : 'bg-red-600 hover:bg-red-700'"
+                        :class="decisionAction === 'acc' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-red-600 hover:bg-red-700'"
                         class="w-full sm:w-auto px-6 py-2.5 text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
                     <i class="fa-solid" :class="decisionAction === 'acc' ? 'fa-check-double text-[11px]' : 'fa-xmark text-xs'"></i>
                     <span x-text="decisionAction === 'acc' ? 'Submit Verifikasi Laporan PUPR & Kirim ke Warga' : 'Submit Keputusan (Tolak & Kembalikan ke PUPR)'">Submit Keputusan Laporan PUPR</span>

@@ -91,7 +91,7 @@
                     <p class="font-bold text-slate-900 mt-1">${r.road_name}</p>
                     <p class="text-[11px] text-slate-500">${r.village}</p>
                     <p class="text-[10px] text-slate-600 line-clamp-2 mt-1">${r.description}</p>
-                    <a href="/validasi?ticket=${r.ticket_number}" class="mt-2 block bg-slate-900 hover:bg-slate-800 text-white font-bold text-center py-1 rounded text-[11px]">
+                    <a href="/validasi?ticket=${r.ticket_number}" class="mt-2 block bg-blue-600 hover:bg-blue-700 text-white font-bold text-center py-1 rounded text-[11px]">
                         Buka Validasi &rarr;
                     </a>
                 </div>

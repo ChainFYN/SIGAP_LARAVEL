@@ -216,7 +216,7 @@ class ProgresController extends Controller
             Notification::send($petugasKecamatan, new LaporanKecamatanNotification(
                 'pengajuan_bast',
                 'Pengajuan Laporan PUPR (Fisik 100%)',
-                "PUPR telah merampungkan fisik 100% untuk Laporan #LP-{$laporan->id_laporan}. Menunggu verifikasi Laporan PUPR oleh Camat.",
+                "PUPR telah merampungkan fisik 100% untuk Laporan LP-{$laporan->id_laporan}. Menunggu verifikasi Laporan PUPR oleh Camat.",
                 $laporan->id_laporan,
                 route('kecamatan.bast.index', ['ticket' => $laporan->id_laporan])
             ));
@@ -247,7 +247,7 @@ class ProgresController extends Controller
         Notification::send($petugasKecamatan, new LaporanKecamatanNotification(
             'pengajuan_bast',
             'Pengajuan Berkas BAST Baru (Fisik 100%)',
-            "Dinas PUPR telah merampungkan fisik 100% dan mengajukan berkas BAST untuk Laporan #LP-{$laporan->id_laporan}. Mohon diverifikasi.",
+            "Dinas PUPR telah merampungkan fisik 100% dan mengajukan berkas BAST untuk Laporan LP-{$laporan->id_laporan}. Mohon diverifikasi.",
             $laporan->id_laporan,
             route('kecamatan.bast.index', ['ticket' => $laporan->id_laporan])
         ));

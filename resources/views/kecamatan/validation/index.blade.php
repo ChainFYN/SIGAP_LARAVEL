@@ -87,7 +87,7 @@ function initTicketMap() {
         fillOpacity: 0.95
     }).addTo(currentTicketMap);
 
-    marker.bindPopup(`<strong class='font-sans text-xs'>Laporan #${ticketId}</strong><br><span class='text-[11px]'>${jalan}</span>`).openPopup();
+    marker.bindPopup(`<strong class='font-sans text-xs'>Laporan ${ticketId}</strong><br><span class='text-[11px]'>${jalan}</span>`).openPopup();
 }
 
 document.addEventListener("DOMContentLoaded", function () {

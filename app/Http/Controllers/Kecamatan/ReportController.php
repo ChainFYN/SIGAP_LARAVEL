@@ -189,7 +189,7 @@ class ReportController extends Controller
         ]);
 
         return redirect()->route('validation.index', ['ticket' => $report->ticket_number])
-            ->with('status', "Laporan baru berhasil didaftarkan dengan nomor tiket #{$report->ticket_number}!")
+            ->with('status', "Laporan baru berhasil didaftarkan dengan nomor tiket {$report->ticket_number}!")
             ->with('status_type', 'success');
     }
 }

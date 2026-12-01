@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin PUPR - SIGAP')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-sigap.png') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root {
@@ -86,7 +87,10 @@
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-sigap">
         <div class="container">
-            <a class="navbar-brand navbar-brand-sigap" href="{{ route('pupr.dashboard') ?? '#' }}">SIGAP - PUPR</a>
+            <a class="navbar-brand navbar-brand-sigap d-flex align-items-center gap-2" href="{{ route('pupr.dashboard') ?? '#' }}">
+                <img src="{{ asset('images/logo-sigap.png') }}" alt="Logo SIGAP" style="height: 36px; width: 36px; object-fit: contain;">
+                <span>SIGAP - PUPR</span>
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>

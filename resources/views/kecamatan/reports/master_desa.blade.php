@@ -62,7 +62,7 @@
 
             <div class="mt-5 pt-3 border-t border-slate-100">
                 <a href="{{ route('kecamatan.reports.recapitulation', ['village' => $v->name]) }}" 
-                   class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl text-center block transition-colors">
+                   class="w-full py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold rounded-xl text-center block transition-colors">
                     Lihat Seluruh Aduan Wilayah Ini &rarr;
                 </a>
             </div>

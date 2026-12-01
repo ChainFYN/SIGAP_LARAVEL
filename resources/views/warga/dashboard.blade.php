@@ -17,7 +17,7 @@
                 </p>
             </div>
             <div class="flex items-center gap-3 shrink-0">
-                <a href="{{ route('warga.laporan.create') }}" class="px-5 py-3 rounded-xl bg-[#F5F5F5] saturate-50 hover:bg-[#f2ddd1] text-slate-900 font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-lg shadow-black/10">
+                <a href="{{ route('warga.laporan.create') }}" class="px-5 py-3 rounded-xl bg-white hover:bg-blue-50 text-blue-700 font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-lg shadow-black/10">
                     <i class="fa-solid fa-circle-plus"></i>
                     <span>Buat Laporan Baru</span>
                 </a>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Portal Pelaporan Warga') - SIGAP Kab. Jember</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-sigap.png') }}">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,9 +97,7 @@
                 <!-- Left: Logo & Portal Title -->
                 <div class="flex items-center gap-8">
                     <a href="{{ route('warga.dashboard') }}" class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-white/95 flex items-center justify-center text-white shadow-md ring-1 ring-white/40">
-                            <i class="fa-solid fa-users text-lg text-[#141E71]"></i>
-                        </div>
+                        <img src="{{ asset('images/logo-sigap.png') }}" alt="Logo SIGAP" class="w-11 h-11 object-contain drop-shadow-md shrink-0">
                         <div>
                             <div class="font-extrabold text-xl tracking-tight text-white leading-none">SIGAP</div>
                             <div class="text-[10px] font-bold uppercase tracking-wider text-[#C0EEF4] mt-1">WARGA</div>
@@ -179,13 +178,13 @@
                             <div class="flex items-center gap-1.5 px-4 py-2 bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500">
                                 <button type="button"
                                         @click="tab = 'semua'"
-                                        :class="tab === 'semua' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'"
+                                        :class="tab === 'semua' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-blue-700 hover:bg-blue-50'"
                                         class="px-2.5 py-1 rounded-lg transition-all text-[11px]">
                                     Semua ({{ $allWargaNotifs->count() }})
                                 </button>
                                 <button type="button"
                                         @click="tab = 'unread'"
-                                        :class="tab === 'unread' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'"
+                                        :class="tab === 'unread' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-blue-700 hover:bg-blue-50'"
                                         class="px-2.5 py-1 rounded-lg transition-all text-[11px] flex items-center gap-1">
                                     Belum Dibaca
                                     <template x-if="unreadCount > 0">
@@ -210,12 +209,12 @@
                                             </div>
                                             <div class="flex-1">
                                                 <div class="flex items-center justify-between gap-1">
-                                                    <div class="text-xs font-bold text-slate-900 leading-snug">{{ $notif->data['judul'] ?? 'Pemberitahuan' }}</div>
+                                                    <div class="text-xs font-bold text-slate-900 leading-snug">{{ str_replace('#', '', $notif->data['judul'] ?? 'Pemberitahuan') }}</div>
                                                     @if($isUnread)
                                                         <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0" title="Belum dibaca"></span>
                                                     @endif
                                                 </div>
-                                                <div class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{{ $notif->data['pesan'] ?? '' }}</div>
+                                                <div class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{{ str_replace('#', '', $notif->data['pesan'] ?? '') }}</div>
                                                 <div class="text-[10px] text-slate-400 mt-1">{{ $notif->created_at->diffForHumans() }}</div>
                                             </div>
                                         </button>
@@ -236,8 +235,8 @@
                                 <div class="text-xs font-extrabold text-white">{{ session('warga_name', 'Warga Pelapor') }}</div>
                                 <div class="text-[10px] text-slate-200 font-medium">Pelapor Terdaftar<br>Kab. Jember</div>
                             </div>
-                            <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-[#141E71] font-bold shrink-0 shadow-sm">
-                                <i class="fa-regular fa-user"></i>
+                            <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white shrink-0 ring-1 ring-white/25">
+                                <i class="fa-regular fa-circle-user text-xl"></i>
                             </div>
                             <!-- Tombol & Popover Logout di Pojok Kanan Atas -->
                             <div class="relative" x-data="{ logoutOpen: false }">
@@ -274,8 +273,8 @@
                                         </button>
 
                                         <!-- Logo / Avatar Pengguna -->
-                                        <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-[#0C146A] to-[#1523BC] text-white flex items-center justify-center mx-auto shadow-md ring-4 ring-slate-100">
-                                            <i class="fa-solid fa-user text-2xl text-sky-300"></i>
+                                        <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-blue-700 to-blue-500 text-white flex items-center justify-center mx-auto shadow-md ring-4 ring-blue-50">
+                                            <i class="fa-regular fa-circle-user text-3xl text-white"></i>
                                         </div>
                                     </div>
 
@@ -307,7 +306,7 @@
                             <a href="{{ route('warga.login') }}" class="px-4 py-2 text-xs font-bold text-white hover:bg-white/10 rounded-xl transition">
                                 Masuk
                             </a>
-                            <a href="{{ route('warga.register') }}" class="px-4 py-2 text-xs font-bold bg-[#F5F5F5] saturate-50 text-[#141E71] rounded-xl hover:bg-[#f2ddd1] transition shadow-sm">
+                            <a href="{{ route('warga.register') }}" class="px-4 py-2 text-xs font-bold bg-white text-blue-700 rounded-xl hover:bg-blue-50 transition shadow-sm">
                                 Daftar Akun
                             </a>
                         </div>

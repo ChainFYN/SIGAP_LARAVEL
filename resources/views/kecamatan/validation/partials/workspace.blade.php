@@ -20,15 +20,15 @@
         <!-- Filter Tabs Pills -->
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar text-xs">
             <a href="{{ route('kecamatan.validation.index', ['tab' => 'pending', 'search' => $search, 'waktu' => $timeFilter]) }}"
-                class="px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap {{ $tab == 'pending' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100' }}">
+                class="px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap {{ $tab == 'pending' ? 'bg-blue-600 text-white shadow-xs' : 'bg-white text-blue-700 border border-blue-200 hover:bg-blue-50' }}">
                 Perlu Verifikasi ({{ $pendingCount }})
             </a>
             <a href="{{ route('kecamatan.validation.index', ['tab' => 'diterima', 'search' => $search, 'waktu' => $timeFilter]) }}"
-                class="px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap {{ in_array($tab, ['diterima', 'selesai', 'resolved']) ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100' }}">
+                class="px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap {{ in_array($tab, ['diterima', 'selesai', 'resolved']) ? 'bg-blue-600 text-white shadow-xs' : 'bg-white text-blue-700 border border-blue-200 hover:bg-blue-50' }}">
                 Diterima ({{ $diterimaCount }})
             </a>
             <a href="{{ route('kecamatan.validation.index', ['tab' => 'ditolak', 'search' => $search, 'waktu' => $timeFilter]) }}"
-                class="px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap {{ in_array($tab, ['ditolak', 'rejected']) ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100' }}">
+                class="px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap {{ in_array($tab, ['ditolak', 'rejected']) ? 'bg-blue-600 text-white shadow-xs' : 'bg-white text-blue-700 border border-blue-200 hover:bg-blue-50' }}">
                 Ditolak ({{ $ditolakCount }})
             </a>
         </div>
@@ -331,7 +331,7 @@
                 <!-- Form Action Button -->
                 <div class="flex items-center justify-end gap-3 pt-2">
                     <button type="submit"
-                        :class="decisionAction === 'acc' ? 'bg-brand-600 hover:bg-brand-700' : 'bg-red-600 hover:bg-red-700'"
+                        :class="decisionAction === 'acc' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-red-600 hover:bg-red-700'"
                         class="w-full sm:w-auto px-6 py-2.5 text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid" :class="decisionAction === 'acc' ? 'fa-paper-plane' : 'fa-xmark'"></i>
                         <span x-text="decisionAction === 'acc' ? 'Submit Disposisi (ACC ke Dinas PUPR)' : 'Submit Keputusan (Tolak Aduan)'">Submit Keputusan</span>

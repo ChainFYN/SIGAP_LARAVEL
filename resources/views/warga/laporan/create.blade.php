@@ -139,8 +139,8 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <button type="button" id="btn-get-location" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition border border-slate-300">
-                        <i class="fa-solid fa-location-crosshairs text-emerald-600"></i>
+                    <button type="button" id="btn-get-location" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition border border-blue-200 cursor-pointer">
+                        <i class="fa-solid fa-location-crosshairs text-blue-600"></i>
                         <span>Ambil Lokasi GPS Saat Ini</span>
                     </button>
                     <span id="location-status" class="text-[11px] text-slate-500">Klik tombol untuk mengambil koordinat otomatis dari perangkat Anda.</span>
@@ -166,7 +166,7 @@
                     <p class="text-[11px] text-slate-400 mb-4">Pastikan gambar terlihat terang dan menampilkan titik kerusakan jalan</p>
                     <!-- Preview Image -->
                    <div class="flex items-center justify-center gap-3">
-                <label for="foto-input" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer transition">
+                <label for="foto-input" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition shadow-xs">
                          Choose File
                 </label>
                  <span id="nama-file" class="text-xs text-slate-500">No file chosen</span>
@@ -181,11 +181,11 @@
 
             <!-- ACTION BUTTONS -->
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-                <a href="{{ route('warga.dashboard') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                <a href="{{ route('warga.dashboard') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 transition">
                     Batal
                 </a>
-                <button type="submit" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-2 shadow-xs">
-                    <i class="fa-solid fa-paper-plane text-emerald-400"></i>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-2 shadow-xs cursor-pointer">
+                    <i class="fa-solid fa-paper-plane text-white"></i>
                     <span>Kirim Laporan Kerusakan</span>
                 </button>
             </div>

@@ -6,8 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Laporan;
 use App\Models\LogProses;
 use App\Models\Pengguna;
-use App\Notifications\LaporanKecamatanNotification;
+use App\Notifications\LaporanPUPRNotification;
 use App\Notifications\LaporanWargaNotification;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 
@@ -92,7 +93,7 @@ class PuprApiController extends Controller
             return [
                 'id' => (string) $laporan->id_laporan,
                 'kode_tiket' => $laporan->kode_tiket,
-                'judul' => 'Penanganan: ' . ($laporan->jalan->nama_jalan ?? 'Ruas Jalan'),
+                'judul' => 'Penanganan: '.($laporan->jalan->nama_jalan ?? 'Ruas Jalan'),
                 'jalan' => $laporan->jalan->nama_jalan ?? '-',
                 'kecamatan' => $laporan->jalan->desa->kecamatan->nama_kecamatan ?? '-',
                 'desa' => $laporan->jalan->desa->nama_desa ?? '-',
@@ -100,7 +101,7 @@ class PuprApiController extends Controller
                 'status_verifikasi' => 'Tervalidasi Kecamatan & PUPR',
                 'status_bahaya' => strtoupper($laporan->tingkat_bahaya ?? 'SEDANG'),
                 'target_waktu' => $laporan->created_at ? $laporan->created_at->format('d M Y') : '-',
-                'titik_km' => 'Ruas ' . ($laporan->jalan->nama_jalan ?? '-'),
+                'titik_km' => 'Ruas '.($laporan->jalan->nama_jalan ?? '-'),
                 'target_lat' => (float) ($laporan->latitude ?? -8.1773),
                 'target_lng' => (float) ($laporan->longitude ?? 113.6938),
                 'progres_persen' => $persen,
@@ -119,7 +120,7 @@ class PuprApiController extends Controller
                 'status_bast' => $laporan->status_bast,
                 'catatan_bast' => $laporan->catatan_bast,
                 'tgl_verifikasi_bast' => $laporan->tgl_verifikasi_bast
-                    ? \Carbon\Carbon::parse($laporan->tgl_verifikasi_bast)->format('d M Y, H:i') . ' WIB'
+                    ? Carbon::parse($laporan->tgl_verifikasi_bast)->format('d M Y, H:i').' WIB'
                     : null,
             ];
         });
@@ -182,22 +183,38 @@ class PuprApiController extends Controller
 
         // Rangkum spesifikasi material & anggaran/target (selaras dengan parser ProgresController::show)
         $specDetails = [];
-        if ($request->filled('metode_penanganan')) $specDetails[] = 'Metode: ' . $request->metode_penanganan;
-        if ($request->filled('volume_kerusakan')) $specDetails[] = 'Volume: ' . $request->volume_kerusakan;
-        $materials = [];
-        if ($request->filled('material_asphalt') && (float) $request->material_asphalt > 0) $materials[] = 'Aspal ' . $request->material_asphalt . ' Ton';
-        if ($request->filled('material_emulsi') && (float) $request->material_emulsi > 0) $materials[] = 'Emulsi ' . $request->material_emulsi . ' L';
-        if ($request->filled('material_agregat') && (float) $request->material_agregat > 0) $materials[] = 'Agregat ' . $request->material_agregat . ' M³';
-        if (!empty($materials)) $specDetails[] = 'Material: ' . implode(', ', $materials);
-        if ($request->filled('estimasi_anggaran')) $specDetails[] = 'Anggaran: ' . $request->estimasi_anggaran;
-        if ($request->filled('target_selesai')) $specDetails[] = 'Target: ' . $request->target_selesai;
-
-        $catatanUpdate = 'Progres ' . $persen . '% (' . $tahapanName . ')';
-        if ($request->filled('catatan')) {
-            $catatanUpdate .= ': ' . $request->catatan;
+        if ($request->filled('metode_penanganan')) {
+            $specDetails[] = 'Metode: '.$request->metode_penanganan;
         }
-        if (!empty($specDetails)) {
-            $catatanUpdate .= ' | ' . implode(' • ', $specDetails);
+        if ($request->filled('volume_kerusakan')) {
+            $specDetails[] = 'Volume: '.$request->volume_kerusakan;
+        }
+        $materials = [];
+        if ($request->filled('material_asphalt') && (float) $request->material_asphalt > 0) {
+            $materials[] = 'Aspal '.$request->material_asphalt.' Ton';
+        }
+        if ($request->filled('material_emulsi') && (float) $request->material_emulsi > 0) {
+            $materials[] = 'Emulsi '.$request->material_emulsi.' L';
+        }
+        if ($request->filled('material_agregat') && (float) $request->material_agregat > 0) {
+            $materials[] = 'Agregat '.$request->material_agregat.' M³';
+        }
+        if (! empty($materials)) {
+            $specDetails[] = 'Material: '.implode(', ', $materials);
+        }
+        if ($request->filled('estimasi_anggaran')) {
+            $specDetails[] = 'Anggaran: '.$request->estimasi_anggaran;
+        }
+        if ($request->filled('target_selesai')) {
+            $specDetails[] = 'Target: '.$request->target_selesai;
+        }
+
+        $catatanUpdate = 'Progres '.$persen.'% ('.$tahapanName.')';
+        if ($request->filled('catatan')) {
+            $catatanUpdate .= ': '.$request->catatan;
+        }
+        if (! empty($specDetails)) {
+            $catatanUpdate .= ' | '.implode(' • ', $specDetails);
         }
 
         $logData = [
@@ -213,15 +230,15 @@ class PuprApiController extends Controller
             $logData['url_foto_selesai'] = $path;
         }
 
-                $log = LogProses::create($logData);
+        $log = LogProses::create($logData);
 
         // 1. Notifikasi ke Admin PUPR (Web Kantor)
         $adminPUPR = Pengguna::where('id_peran', 3)->get();
         if ($adminPUPR->isNotEmpty()) {
-            Notification::send($adminPUPR, new \App\Notifications\LaporanPUPRNotification(
+            Notification::send($adminPUPR, new LaporanPUPRNotification(
                 'progres_mandor',
                 "Update Lapangan: {$persen}% ({$tahapanName})",
-                "Mandor melaporkan kemajuan pengerjaan di " . ($laporan->jalan->nama_jalan ?? 'lokasi tugas') . " mencapai {$persen}%.",
+                'Mandor melaporkan kemajuan pengerjaan di '.($laporan->jalan->nama_jalan ?? 'lokasi tugas')." mencapai {$persen}%.",
                 $laporan->id_laporan,
                 route('pupr.progres.show', $laporan->id_laporan)
             ));
@@ -232,7 +249,7 @@ class PuprApiController extends Controller
             $laporan->pengguna->notify(new LaporanWargaNotification(
                 'progres_update',
                 "Update Progres: {$persen}% ({$tahapanName})",
-                "Pengerjaan jalan di " . ($laporan->jalan->nama_jalan ?? 'lokasi laporan Anda') . " telah mencapai {$persen}%: {$tahapanName}.",
+                'Pengerjaan jalan di '.($laporan->jalan->nama_jalan ?? 'lokasi laporan Anda')." telah mencapai {$persen}%: {$tahapanName}.",
                 $laporan->id_laporan,
                 route('warga.laporan.show', $laporan->id_laporan)
             ));
@@ -246,10 +263,10 @@ class PuprApiController extends Controller
 
             // Beri tahu Admin PUPR untuk segera cek & kirim berkas ke Camat
             if ($adminPUPR->isNotEmpty()) {
-                Notification::send($adminPUPR, new \App\Notifications\LaporanPUPRNotification(
+                Notification::send($adminPUPR, new LaporanPUPRNotification(
                     'fisik_tuntas',
                     'Fisik Lapangan 100% Selesai',
-                    "Mandor telah menuntaskan fisik 100% untuk #LP-{$laporan->id_laporan}. Silakan periksa dan ajukan berkas BAST ke Kecamatan.",
+                    "Mandor telah menuntaskan fisik 100% untuk LP-{$laporan->id_laporan}. Silakan periksa dan ajukan berkas BAST ke Kecamatan.",
                     $laporan->id_laporan,
                     route('pupr.progres.show', $laporan->id_laporan)
                 ));
@@ -258,7 +275,7 @@ class PuprApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Progres pengerjaan ' . $persen . '% berhasil disimpan ke server.',
+            'message' => 'Progres pengerjaan '.$persen.'% berhasil disimpan ke server.',
             'data' => [
                 'progres_persen' => $persen,
                 'tahap_aktif' => $tahapanName,

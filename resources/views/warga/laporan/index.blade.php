@@ -171,7 +171,7 @@
 
                             <!-- Aksi -->
                             <td class="py-4 px-4 text-center">
-                                <a href="{{ route('warga.laporan.show', $item->id_laporan) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-lg text-xs transition">
+                                <a href="{{ route('warga.laporan.show', $item->id_laporan) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-xs transition shadow-xs">
                                     <span>Detail</span>
                                     <i class="fa-solid fa-arrow-right text-[10px]"></i>
                                 </a>
@@ -191,7 +191,7 @@
                                         Anda belum pernah membuat laporan kerusakan jalan.
                                     @endif
                                 </p>
-                                <a href="{{ route('warga.laporan.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition">
+                                <a href="{{ route('warga.laporan.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition shadow-xs">
                                     <i class="fa-solid fa-plus"></i>
                                     <span>Buat Laporan Baru</span>
                                 </a>
@@ -209,7 +209,7 @@
                                 <p class="text-xs text-slate-500 max-w-sm mx-auto mb-4">
                                     Tidak ditemukan laporan dengan filter status atau kata kunci pencarian yang dipilih.
                                 </p>
-                                <button type="button" @click="status = 'all'; search = '';" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition">
+                                <button type="button" @click="status = 'all'; search = '';" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold transition cursor-pointer">
                                     <i class="fa-solid fa-rotate-left text-[11px]"></i>
                                     <span>Tampilkan Semua Laporan</span>
                                 </button>

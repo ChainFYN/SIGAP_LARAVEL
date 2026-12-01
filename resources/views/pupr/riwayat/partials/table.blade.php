@@ -123,7 +123,7 @@
                         <!-- Aksi Pantau (View Only) -->
                         <td class="py-4 px-6 text-right">
                             <a href="{{ route('pupr.progres.show', $laporan->id_laporan) }}"
-                               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-xs {{ $laporan->status_validasi_100 === 'tidak_tervalidasi' ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white' }}">
+                               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-xs {{ $laporan->status_validasi_100 === 'tidak_tervalidasi' ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white' }}">
                                 <i class="fa-solid fa-eye"></i>
                                 {{ $laporan->status_validasi_100 === 'tidak_tervalidasi' ? 'Lihat Revisi' : 'Lihat Progres' }}
                             </a>

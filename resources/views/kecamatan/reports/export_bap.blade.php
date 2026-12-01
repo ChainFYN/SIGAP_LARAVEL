@@ -16,8 +16,8 @@
 <body class="bg-slate-100 p-8 print:p-4 text-slate-800 text-xs">
 
     <div class="max-w-6xl mx-auto mb-4 flex justify-between items-center no-print">
-        <a href="{{ route('kecamatan.dashboard') }}" class="font-bold text-slate-600 hover:text-slate-900">&larr; Kembali ke Dashboard</a>
-        <button onclick="window.print()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold px-4 py-2 rounded-lg flex items-center gap-2">
+        <a href="{{ route('kecamatan.dashboard') }}" class="font-bold text-blue-700 hover:text-blue-900">&larr; Kembali ke Dashboard</a>
+        <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-lg flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-print"></i> Cetak Dokumen Rekap BAP
         </button>
     </div>

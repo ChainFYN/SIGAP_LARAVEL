@@ -146,7 +146,7 @@ class BastController extends Controller
             Notification::send($petugasPupr, new LaporanPUPRNotification(
                 'bast_disetujui',
                 'Laporan PUPR Diverifikasi Camat (Selesai)',
-                "Laporan PUPR #LP-{$laporan->id_laporan} di ".($laporan->jalan->nama_jalan ?? 'jalan desa').' telah diverifikasi & disetujui oleh Camat.',
+                "Laporan PUPR LP-{$laporan->id_laporan} di ".($laporan->jalan->nama_jalan ?? 'jalan desa').' telah diverifikasi & disetujui oleh Camat.',
                 $laporan->id_laporan,
                 route('pupr.riwayat', ['status' => '100'])
             ));
@@ -163,7 +163,7 @@ class BastController extends Controller
             }
 
             return redirect()->route('kecamatan.bast.index')
-                ->with('status', "Laporan PUPR #{$laporan->id_laporan} berhasil diverifikasi & dikirim ke warga!")
+                ->with('status', "Laporan PUPR LP-{$laporan->id_laporan} berhasil diverifikasi & dikirim ke warga!")
                 ->with('status_type', 'success');
         } else {
             // Tolak / Minta Perbaikan Lapangan ke PUPR
@@ -179,7 +179,7 @@ class BastController extends Controller
             Notification::send($petugasPupr, new LaporanPUPRNotification(
                 'bast_ditolak',
                 'Laporan PUPR Ditolak (Perlu Perbaikan)',
-                "Laporan #LP-{$laporan->id_laporan} perlu perbaikan: ".($catatan ?: 'Perbaikan minor belum sesuai.'),
+                "Laporan LP-{$laporan->id_laporan} perlu perbaikan: ".($catatan ?: 'Perbaikan minor belum sesuai.'),
                 $laporan->id_laporan,
                 route('pupr.progres.show', $laporan->id_laporan)
             ));
@@ -192,7 +192,7 @@ class BastController extends Controller
             ]);
 
             return redirect()->route('kecamatan.bast.index')
-                ->with('status', "Laporan PUPR #{$laporan->id_laporan} ditolak dan dikembalikan ke Dinas PUPR untuk perbaikan.")
+                ->with('status', "Laporan PUPR LP-{$laporan->id_laporan} ditolak dan dikembalikan ke Dinas PUPR untuk perbaikan.")
                 ->with('status_type', 'warning');
         }
     }

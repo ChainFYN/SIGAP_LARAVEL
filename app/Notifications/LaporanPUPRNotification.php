@@ -10,9 +10,13 @@ class LaporanPUPRNotification extends Notification
     use Queueable;
 
     public $tipe;
+
     public $judul;
+
     public $pesan;
+
     public $idLaporan;
+
     public $url;
 
     /**
@@ -46,8 +50,8 @@ class LaporanPUPRNotification extends Notification
     {
         return [
             'tipe' => $this->tipe,
-            'judul' => $this->judul,
-            'pesan' => $this->pesan,
+            'judul' => str_replace('#', '', $this->judul),
+            'pesan' => str_replace('#', '', $this->pesan),
             'id_laporan' => $this->idLaporan,
             'url' => $this->url,
             'waktu' => now()->toISOString(),

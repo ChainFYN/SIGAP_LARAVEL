@@ -156,7 +156,7 @@ class ValidationController extends Controller
             Notification::send($petugasPupr, new LaporanPUPRNotification(
                 'disposisi_baru',
                 'Laporan Baru Masuk',
-                "Laporan #LP-{$laporan->id_laporan} di " . ($laporan->jalan->nama_jalan ?? 'jalan desa') . " telah divalidasi dan siap dikerjakan.",
+                "Laporan LP-{$laporan->id_laporan} di ".($laporan->jalan->nama_jalan ?? 'jalan desa').' telah divalidasi dan siap dikerjakan.',
                 $laporan->id_laporan,
                 route('pupr.progres.show', $laporan->id_laporan)
             ));
@@ -166,13 +166,13 @@ class ValidationController extends Controller
                 $laporan->pengguna->notify(new LaporanWargaNotification(
                     'laporan_diterima',
                     'Laporan Diterima & Diteruskan ke PUPR',
-                    "Laporan Anda di " . ($laporan->jalan->nama_jalan ?? 'lokasi laporan') . " telah disetujui pihak Kecamatan dan diteruskan ke Dinas PUPR.",
+                    'Laporan Anda di '.($laporan->jalan->nama_jalan ?? 'lokasi laporan').' telah disetujui pihak Kecamatan dan diteruskan ke Dinas PUPR.',
                     $laporan->id_laporan,
                     route('warga.laporan.show', $laporan->id_laporan)
                 ));
             }
 
-            $msg = "Laporan #{$laporan->id_laporan} berhasil divalidasi & diteruskan ke Dinas PUPR!";
+            $msg = "Laporan LP-{$laporan->id_laporan} berhasil divalidasi & diteruskan ke Dinas PUPR!";
             $type = 'success';
             $targetTab = 'diterima';
         } elseif ($action === 'reject') {
@@ -193,18 +193,18 @@ class ValidationController extends Controller
                 $laporan->pengguna->notify(new LaporanWargaNotification(
                     'laporan_ditolak',
                     'Laporan Belum Dapat Diproses',
-                    "Laporan #LP-{$laporan->id_laporan} belum dapat diproses oleh pihak Kecamatan. Catatan: " . $catatan,
+                    "Laporan LP-{$laporan->id_laporan} belum dapat diproses oleh pihak Kecamatan. Catatan: ".$catatan,
                     $laporan->id_laporan,
                     route('warga.laporan.show', $laporan->id_laporan)
                 ));
             }
 
-            $msg = "Laporan #{$laporan->id_laporan} telah ditolak.";
+            $msg = "Laporan LP-{$laporan->id_laporan} telah ditolak.";
             $type = 'warning';
             $targetTab = 'ditolak';
         } else {
             // Draft — tidak ubah status
-            $msg = "Draft catatan laporan #{$laporan->id_laporan} berhasil disimpan.";
+            $msg = "Draft catatan laporan LP-{$laporan->id_laporan} berhasil disimpan.";
             $type = 'info';
             $targetTab = 'pending';
         }

@@ -21,12 +21,12 @@
 
         <div class="flex items-center gap-2.5">
             <a href="{{ route('kecamatan.reports.export-bap') }}" 
-               class="bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 shadow-2xs transition-colors flex items-center gap-2">
-                <i class="fa-solid fa-file-pdf text-red-500"></i>
+               class="bg-white hover:bg-blue-50 text-blue-700 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-blue-200 shadow-2xs transition-colors flex items-center gap-2">
+                <i class="fa-solid fa-file-pdf text-blue-600"></i>
                 <span>Cetak Rekap BAP</span>
             </a>
             <a href="{{ route('kecamatan.reports.create') }}" 
-               class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition-colors flex items-center gap-2">
+               class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition-colors flex items-center gap-2">
                 <i class="fa-solid fa-plus text-xs"></i>
                 <span>Input Aduan Baru</span>
             </a>
@@ -66,10 +66,10 @@
             </div>
 
             <div class="flex items-end gap-2">
-                <button type="submit" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 px-3 rounded-lg text-xs transition-colors">
+                <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-3 rounded-lg text-xs transition-colors cursor-pointer">
                     Terapkan Filter
                 </button>
-                <a href="{{ route('kecamatan.reports.recapitulation') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2 px-3 rounded-lg text-xs transition-colors">
+                <a href="{{ route('kecamatan.reports.recapitulation') }}" class="bg-white border border-blue-200 hover:bg-blue-50 text-blue-700 font-bold py-2 px-3 rounded-lg text-xs transition-colors">
                     Reset
                 </a>
             </div>

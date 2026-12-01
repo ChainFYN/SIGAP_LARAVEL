@@ -168,7 +168,7 @@
                                 <!-- AKSI -->
                                 <td class="py-5 px-6 text-center">
                                     <a href="{{ route('pupr.progres.show', $laporan->id_laporan) }}"
-                                       class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#0f1b33] hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition shadow-xs whitespace-nowrap">
+                                       class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-xs whitespace-nowrap">
                                         <i class="fa-solid fa-eye text-[11px]"></i> Pantau Progres
                                     </a>
                                 </td>
@@ -200,7 +200,7 @@
                                 <td class="py-5 px-6 text-center">
                                     <button type="button"
                                             onclick="document.getElementById('modal-tugaskan-{{ $tim->id_tim }}').classList.remove('hidden')"
-                                            class="inline-flex items-center justify-center px-5 py-2.5 bg-[#a04a14] hover:bg-[#883d0f] text-white rounded-xl text-xs font-bold transition shadow-xs whitespace-nowrap cursor-pointer">
+                                            class="inline-flex items-center justify-center px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-xs whitespace-nowrap cursor-pointer">
                                         Tugaskan {{ $tim->nama_tim }}
                                     </button>
                                 </td>
@@ -308,10 +308,10 @@
 
             <!-- Footer -->
             <div class="px-6 py-4 border-t border-slate-200 bg-slate-50/70 flex justify-between items-center">
-                <button type="button" onclick="document.getElementById('modal-detail-{{ $laporan->id_laporan }}').classList.add('hidden')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-xl">
+                <button type="button" onclick="document.getElementById('modal-detail-{{ $laporan->id_laporan }}').classList.add('hidden')" class="px-4 py-2 text-xs font-bold text-blue-700 hover:bg-blue-50 bg-white border border-blue-200 rounded-xl transition cursor-pointer">
                     Tutup
                 </button>
-                <a href="{{ route('pupr.progres.show', $laporan->id_laporan) }}" class="px-4 py-2 bg-[#0f1b33] hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5">
+                <a href="{{ route('pupr.progres.show', $laporan->id_laporan) }}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5">
                     <i class="fa-solid fa-eye text-[10px]"></i> Pantau Progres Lapangan
                 </a>
             </div>
@@ -371,10 +371,10 @@
 
                 <!-- Footer -->
                 <div class="px-6 py-4 border-t border-slate-200 bg-slate-50/70 flex justify-end gap-2">
-                    <button type="button" onclick="document.getElementById('modal-tugaskan-{{ $tim->id_tim }}').classList.add('hidden')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-xl">
+                    <button type="button" onclick="document.getElementById('modal-tugaskan-{{ $tim->id_tim }}').classList.add('hidden')" class="px-4 py-2 text-xs font-bold text-blue-700 hover:bg-blue-50 bg-white border border-blue-200 rounded-xl transition cursor-pointer">
                         Batal
                     </button>
-                    <button type="submit" @if(!isset($laporanTersedia) || $laporanTersedia->count() == 0) disabled @endif class="px-5 py-2 bg-[#a04a14] hover:bg-[#883d0f] disabled:opacity-50 text-white text-xs font-bold rounded-xl transition shadow-xs">
+                    <button type="submit" @if(!isset($laporanTersedia) || $laporanTersedia->count() == 0) disabled @endif class="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer">
                         Konfirmasi Penugasan
                     </button>
                 </div>

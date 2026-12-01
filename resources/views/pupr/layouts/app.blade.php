@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard Admin PUPR') - SIGAP Kab. Bogor</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-sigap.png') }}">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,9 +65,7 @@
                 <!-- Left: Logo & Nav -->
                 <div class="flex items-center gap-8">
                     <a href="{{ route('pupr.dashboard') }}" class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-white/95 flex items-center justify-center text-white shadow-md ring-1 ring-white/40">
-                            <i class="fa-solid fa-hard-hat text-lg text-yellow-500"></i>
-                        </div>
+                        <img src="{{ asset('images/logo-sigap.png') }}" alt="Logo SIGAP" class="w-11 h-11 object-contain drop-shadow-md shrink-0">
                         <div>
                             <div class="font-extrabold text-xl tracking-tight text-white leading-none">SIGAP</div>
                             <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-100/90 mt-1">PUPR</div>
@@ -120,10 +119,10 @@
 
                         <!-- Tombol Lonceng -->
                         <button @click="notifOpen = !notifOpen"
-                                class="relative w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors focus:outline-none">
+                                class="relative w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors focus:outline-none">
                             <i class="fa-regular fa-bell text-lg"></i>
                             <template x-if="unreadCount > 0">
-                                <span class="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white ring-2 ring-slate-900 animate-pulse"
+                                <span class="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white ring-2 ring-[#0C146A] animate-pulse"
                                       x-text="unreadCount">
                                 </span>
                             </template>
@@ -152,13 +151,13 @@
                             <div class="flex items-center gap-1.5 px-4 py-2 bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500">
                                 <button type="button"
                                         @click="tab = 'semua'"
-                                        :class="tab === 'semua' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'"
+                                        :class="tab === 'semua' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-blue-700 hover:bg-blue-50'"
                                         class="px-2.5 py-1 rounded-lg transition-all text-[11px]">
                                     Semua ({{ $allNotifs->count() }})
                                 </button>
                                 <button type="button"
                                         @click="tab = 'unread'"
-                                        :class="tab === 'unread' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'"
+                                        :class="tab === 'unread' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-blue-700 hover:bg-blue-50'"
                                         class="px-2.5 py-1 rounded-lg transition-all text-[11px] flex items-center gap-1">
                                     Belum Dibaca
                                     <template x-if="unreadCount > 0">
@@ -185,12 +184,12 @@
                                             </div>
                                             <div class="flex-1">
                                                 <div class="flex items-center justify-between gap-1">
-                                                    <div class="text-xs font-bold text-slate-900 leading-snug">{{ $notif->data['judul'] ?? 'Pemberitahuan' }}</div>
+                                                    <div class="text-xs font-bold text-slate-900 leading-snug">{{ str_replace('#', '', $notif->data['judul'] ?? 'Pemberitahuan') }}</div>
                                                     @if($isUnread)
                                                         <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0" title="Belum dibaca"></span>
                                                     @endif
                                                 </div>
-                                                <div class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{{ $notif->data['pesan'] ?? '' }}</div>
+                                                <div class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{{ str_replace('#', '', $notif->data['pesan'] ?? '') }}</div>
                                                 <div class="text-[10px] text-slate-400 mt-1">{{ $notif->created_at->diffForHumans() }}</div>
                                             </div>
                                         </button>
@@ -211,8 +210,8 @@
                             <div class="text-xs font-extrabold text-white">{{ session('pupr_name', 'Ir. Hendra Gunawan, S.T.') }}</div>
                             <div class="text-[10px] text-cyan-100/90 font-medium">Koordinator UPT<br>Pemeliharaan Jalan Wilayah 1</div>
                         </div>
-                        <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-700 shrink-0 shadow-sm ring-1 ring-white/30">
-                            <i class="fa-regular fa-user"></i>
+                        <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white shrink-0 ring-1 ring-white/25">
+                            <i class="fa-regular fa-circle-user text-xl"></i>
                         </div>
 
                         <!-- Tombol & Popover Logout di Pojok Kanan Atas -->
@@ -250,8 +249,8 @@
                                     </button>
 
                                     <!-- Logo / Avatar Pengguna -->
-                                    <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-[#0C146A] to-[#1523BC] text-white flex items-center justify-center mx-auto shadow-md ring-4 ring-slate-100">
-                                        <i class="fa-solid fa-user-gear text-2xl text-sky-300"></i>
+                                    <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-blue-700 to-blue-500 text-white flex items-center justify-center mx-auto shadow-md ring-4 ring-blue-50">
+                                        <i class="fa-regular fa-circle-user text-3xl text-white"></i>
                                     </div>
                                 </div>
 

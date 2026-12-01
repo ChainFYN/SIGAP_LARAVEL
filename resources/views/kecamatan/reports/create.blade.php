@@ -158,10 +158,10 @@
         </div>
 
         <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-            <a href="{{ route('kecamatan.dashboard') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors">
+            <a href="{{ route('kecamatan.dashboard') }}" class="px-5 py-2.5 bg-white border border-blue-200 hover:bg-blue-50 text-blue-700 font-bold rounded-xl transition-colors">
                 Batal
             </a>
-            <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-md transition-all flex items-center gap-2">
+            <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-paper-plane text-xs"></i>
                 <span>Kirimkan Aduan Sekarang</span>
             </button>

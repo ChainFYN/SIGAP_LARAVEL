@@ -45,7 +45,7 @@ class Laporan extends Model
      * ========================================================================= */
 
     /**
-     * Accessor untuk kode tiket rapi (contoh: #LP-2026-0012).
+     * Accessor untuk kode tiket rapi (contoh: LP-2026-0012).
      */
     protected function kodeTiket(): Attribute
     {
@@ -53,7 +53,7 @@ class Laporan extends Model
             get: function () {
                 $year = $this->created_at ? $this->created_at->format('Y') : date('Y');
 
-                return '#LP-'.$year.'-'.str_pad($this->id_laporan, 4, '0', STR_PAD_LEFT);
+                return 'LP-'.$year.'-'.str_pad($this->id_laporan, 4, '0', STR_PAD_LEFT);
             }
         );
     }
