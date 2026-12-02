@@ -17,7 +17,7 @@
         <div class="bg-red-50/90 border border-red-200/80 text-red-700 text-xs rounded-2xl p-4 mb-5 space-y-1">
             <div class="flex items-center gap-2 font-bold mb-1">
                 <i class="fa-solid fa-circle-exclamation text-red-500"></i>
-                <span>Terdapat kesalahan pengisian data loh rek:</span>
+                <span>Terdapat kesalahan pengisian data:</span>
             </div>
             <ul class="list-disc pl-5 space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -118,45 +118,6 @@
             <span class="text-[10px] text-slate-400 block mt-1">11-12 digit angka (tanpa 0 di depan).</span>
         </div>
 
-        <!-- Kecamatan -->
-        <div>
-            <label for="id_kecamatan" class="block text-xs font-bold text-slate-700 mb-1.5">
-                Kecamatan Domisili <span class="text-red-500">*</span>
-            </label>
-            <div class="relative group">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-600 transition-colors">
-                    <i class="fa-solid fa-location-dot text-xs"></i>
-                </div>
-                <select id="id_kecamatan" class="w-full appearance-none py-2.5 pl-10 pr-9 text-xs sm:text-sm rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-600/15 focus:border-blue-600 text-slate-800 transition-all" required>
-                    <option value="" disabled selected>Pilih Kecamatan</option>
-                    @foreach($kecamatan as $k)
-                        <option value="{{ $k->id_kecamatan }}">{{ $k->nama_kecamatan }}</option>
-                    @endforeach
-                </select>
-                <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
-                    <i class="fa-solid fa-chevron-down text-[11px]"></i>
-                </div>
-            </div>
-        </div>
-
-        <!-- Desa -->
-        <div>
-            <label for="id_desa" class="block text-xs font-bold text-slate-700 mb-1.5">
-                Kelurahan / Desa <span class="text-red-500">*</span>
-            </label>
-            <div class="relative group">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-600 transition-colors">
-                    <i class="fa-solid fa-map-pin text-xs"></i>
-                </div>
-                <select name="id_desa" id="id_desa" class="w-full appearance-none py-2.5 pl-10 pr-9 text-xs sm:text-sm rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-600/15 focus:border-blue-600 text-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all" required disabled>
-                    <option value="" disabled selected>Pilih Kecamatan terlebih dahulu</option>
-                </select>
-                <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
-                    <i class="fa-solid fa-chevron-down text-[11px]"></i>
-                </div>
-            </div>
-        </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <!-- Password -->
             <div>
@@ -216,24 +177,3 @@
         </p>
     </div>
 @endsection
-
-@push('scripts')
-<script>
-    const desaData = @json($desaGrouped);
-
-    $('#id_kecamatan').on('change', function() {
-        const idKec = $(this).val();
-        const desaSelect = $('#id_desa');
-        desaSelect.empty().append('<option value="" disabled selected>Pilih Kelurahan/Desa</option>');
-
-        if (desaData[idKec]) {
-            desaData[idKec].forEach(function(d) {
-                desaSelect.append(`<option value="${d.id_desa}">${d.nama_desa}</option>`);
-            });
-            desaSelect.prop('disabled', false);
-        } else {
-            desaSelect.prop('disabled', true);
-        }
-    });
-</script>
-@endpush

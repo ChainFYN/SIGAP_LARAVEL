@@ -198,3 +198,14 @@ Route::prefix('kecamatan')->name('kecamatan.')->group(function () {
         })->name('notifications.read-all');
     });
 });
+
+Route::get('/storage/{path}', function (string $path) {
+    $baseDir = realpath(storage_path('app/public'));
+    $fullPath = realpath($baseDir . DIRECTORY_SEPARATOR . $path);
+
+    if (! $fullPath || ! str_starts_with($fullPath, $baseDir . DIRECTORY_SEPARATOR) || ! is_file($fullPath)) {
+        abort(404);
+    }
+
+    return response()->file($fullPath);
+})->where('path', '.*');

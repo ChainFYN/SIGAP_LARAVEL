@@ -19,9 +19,7 @@ return new class extends Migration
             $table->string('nama_lengkap', 100);
             $table->string('telepon', 15)->nullable();
             $table->unsignedBigInteger('id_peran');
-            $table->unsignedBigInteger('id_desa')->nullable();
             $table->foreign('id_peran')->references('id_peran')->on('peran');
-            $table->foreign('id_desa')->references('id_desa')->on('desa');
             $table->timestamps();
         });
     }

@@ -22,7 +22,6 @@ class PenggunaSeeder extends Seeder
                 'nama_lengkap' => 'Admin Kecamatan',
                 'telepon' => '081234567890',
                 'id_peran' => 2,
-                'id_desa' => null,
             ]
         );
 
@@ -35,7 +34,6 @@ class PenggunaSeeder extends Seeder
                 'nama_lengkap' => 'Admin PUPR',
                 'telepon' => '081234567891',
                 'id_peran' => 3,
-                'id_desa' => null,
             ]
         );
 
@@ -48,7 +46,6 @@ class PenggunaSeeder extends Seeder
                 'nama_lengkap' => 'Warga Test',
                 'telepon' => '081234567892',
                 'id_peran' => 1,
-                'id_desa' => 1,
             ]
         );
 
@@ -62,7 +59,6 @@ class PenggunaSeeder extends Seeder
                     'nama_lengkap' => "Mandor Tim {$timId}",
                     'telepon' => '08123456789'.($timId + 2),
                     'id_peran' => 5,
-                    'id_desa' => null,
                     'id_tim' => $timId,
                 ]
             );

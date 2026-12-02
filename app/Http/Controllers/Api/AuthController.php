@@ -52,7 +52,7 @@ class AuthController extends Controller
             'success' => true,
             'message' => 'Login berhasil!',
             'token' => $token,
-            'data' => new PenggunaResource($user->load('desa.kecamatan', 'peran', 'timLapangan.kecamatan')),
+            'data' => new PenggunaResource($user->load('peran', 'timLapangan.kecamatan')),
         ], 200);
     }
 
@@ -67,7 +67,6 @@ class AuthController extends Controller
             'password' => ['required', 'min:8', 'confirmed'],
             'nama_lengkap' => ['required', 'string', 'max:100'],
             'telepon' => ['required', 'digits_between:10,15'],
-            'id_desa' => ['required', 'exists:desa,id_desa'],
         ]);
 
         $user = Pengguna::create([
@@ -77,7 +76,6 @@ class AuthController extends Controller
             'nama_lengkap' => $request->nama_lengkap,
             'telepon' => $request->telepon,
             'id_peran' => 1, // Otomatis Warga
-            'id_desa' => $request->id_desa,
         ]);
 
         // Langsung berikan token setelah registrasi sukses
@@ -87,7 +85,7 @@ class AuthController extends Controller
             'success' => true,
             'message' => 'Registrasi akun berhasil!',
             'token' => $token,
-            'data' => new PenggunaResource($user->load('desa.kecamatan', 'peran')),
+            'data' => new PenggunaResource($user->load('peran')),
         ], 201);
     }
 
@@ -96,7 +94,7 @@ class AuthController extends Controller
      */
     public function me(Request $request)
     {
-        $user = $request->user()->load('desa.kecamatan', 'peran', 'timLapangan.kecamatan');
+        $user = $request->user()->load('peran', 'timLapangan.kecamatan');
 
         return response()->json([
             'success' => true,

@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\Desa;
-use App\Models\Kecamatan;
+// use App\Models\Desa;
+// use App\Models\Kecamatan;
 use App\Models\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -68,10 +68,11 @@ class WargaAuthController extends Controller
 
     public function showRegisterForm()
     {
-        $kecamatan = Kecamatan::all();
-        $desaGrouped = Desa::all()->groupBy('id_kecamatan');
+        // $kecamatan = Kecamatan::all();
+        // $desaGrouped = Desa::all()->groupBy('id_kecamatan');
 
-        return view('auth.warga.register', compact('kecamatan', 'desaGrouped'));
+        // return view('auth.warga.register', compact('kecamatan', 'desaGrouped'));
+        return view('auth.warga.register');
     }
 
     public function register(Request $request)
@@ -82,7 +83,6 @@ class WargaAuthController extends Controller
             'password' => ['required', 'min:8', 'max:12', 'confirmed'],
             'nama_lengkap' => ['required', 'regex:/^[a-zA-Z\s]+$/', 'max:100'],
             'telepon' => ['required', 'digits_between:11,12'],
-            'id_desa' => ['required', 'exists:desa,id_desa'],
         ], [
             'nik.required' => 'NIK wajib diisi.',
             'nik.digits' => 'NIK harus terdiri dari 16 digit angka.',
@@ -98,8 +98,6 @@ class WargaAuthController extends Controller
             'nama_lengkap.regex' => 'Nama lengkap hanya boleh berisi huruf.',
             'telepon.required' => 'Nomor WhatsApp / telepon wajib diisi.',
             'telepon.digits_between' => 'Nomor telepon harus terdiri dari 11-12 digit angka.',
-            'id_desa.required' => 'Desa wajib dipilih.',
-            'id_desa.exists' => 'Desa yang dipilih tidak valid.',
         ]);
 
         $user = Pengguna::create([
@@ -109,7 +107,7 @@ class WargaAuthController extends Controller
             'nama_lengkap' => $request->nama_lengkap,
             'telepon' => $request->telepon,
             'id_peran' => 1,
-            'id_desa' => $request->id_desa,
+            // 'id_desa' => $request->id_desa,
         ]);
 
         Session::put('warga_id', $user->id_pengguna);

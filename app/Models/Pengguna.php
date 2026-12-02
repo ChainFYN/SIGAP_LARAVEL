@@ -22,7 +22,6 @@ class Pengguna extends Model
         'nama_lengkap',
         'telepon',
         'id_peran',
-        'id_desa',
         'id_tim',
     ];
 
@@ -108,12 +107,6 @@ class Pengguna extends Model
     public function peran()
     {
         return $this->belongsTo(Peran::class, 'id_peran', 'id_peran');
-    }
-
-    // Relasi ke Desa
-    public function desa()
-    {
-        return $this->belongsTo(Desa::class, 'id_desa', 'id_desa');
     }
 
     // Relasi ke Laporan (warga yang membuat laporan)

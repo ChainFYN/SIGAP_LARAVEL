@@ -17,10 +17,10 @@ class Desa extends Model
         return $this->belongsTo(Kecamatan::class, 'id_kecamatan', 'id_kecamatan');
     }
 
-    public function pengguna()
-    {
-        return $this->hasMany(Pengguna::class, 'id_desa', 'id_desa');
-    }
+    // public function pengguna()
+    // {
+    //     return $this->hasMany(Pengguna::class, 'id_desa', 'id_desa');
+    // }
 
     public function jalan()
     {

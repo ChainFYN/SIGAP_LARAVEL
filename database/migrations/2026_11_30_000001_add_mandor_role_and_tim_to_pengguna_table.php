@@ -11,7 +11,7 @@ return new class extends Migration
     {
         if (! Schema::hasColumn('pengguna', 'id_tim')) {
             Schema::table('pengguna', function (Blueprint $table) {
-                $table->unsignedBigInteger('id_tim')->nullable()->after('id_desa');
+                $table->unsignedBigInteger('id_tim')->nullable()->after('id_peran');
                 $table->foreign('id_tim')
                     ->references('id_tim')
                     ->on('tim_lapangan')
