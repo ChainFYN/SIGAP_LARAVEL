@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id('id_jalan');
             $table->unsignedBigInteger('id_desa');
             $table->string('nama_jalan', 150);
-            $table->string('klasifikasi', 50)->nullable();
+            // $table->string('klasifikasi', 50)->nullable();
             $table->foreign('id_desa')->references('id_desa')->on('desa')->onDelete('cascade');
             $table->timestamps();
         });
