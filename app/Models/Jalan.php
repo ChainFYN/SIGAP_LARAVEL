@@ -10,7 +10,7 @@ class Jalan extends Model
 
     protected $primaryKey = 'id_jalan';
 
-    protected $fillable = ['id_desa', 'nama_jalan', 'klasifikasi'];
+    protected $fillable = ['id_desa', 'nama_jalan'];
 
     public function desa()
     {

@@ -16,6 +16,7 @@ class MasterDataSeeder extends Seeder
         \DB::table('peran')->truncate();
         \DB::table('kecamatan')->truncate();
         \DB::table('desa')->truncate();
+        \DB::table('jalan')->truncate();
         \DB::table('status_laporan')->truncate();
         \DB::table('kategori_kerusakan')->truncate();
         \DB::statement('SET FOREIGN_KEY_CHECKS=1;');

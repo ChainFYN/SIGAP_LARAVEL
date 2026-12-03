@@ -24,7 +24,7 @@ class LaporanResource extends JsonResource
             'waktu_lapor' => $this->time_ago,
             'tanggal' => $this->created_at ? $this->created_at->format('d M Y, H:i') : null,
             'created_at' => $this->created_at ? $this->created_at->toIso8601String() : null, // <-- TAMBAHKAN INI
-            
+
             // Hitung persentase pengerjaan fisik
             'progres_persen' => (function () {
                 if ($this->id_status == 3 || $this->status_bast === 'DIVERIFIKASI') {
@@ -55,7 +55,7 @@ class LaporanResource extends JsonResource
             'lokasi' => [
                 'id_jalan' => $this->id_jalan,
                 'jalan' => $this->jalan->nama_jalan ?? '-',
-                'klasifikasi_jalan' => $this->jalan->klasifikasi ?? '-',
+                // 'klasifikasi_jalan' => $this->jalan->klasifikasi ?? '-',
                 'desa' => $this->jalan->desa->nama_desa ?? '-',
                 'kecamatan' => $this->jalan->desa->kecamatan->nama_kecamatan ?? '-',
             ],

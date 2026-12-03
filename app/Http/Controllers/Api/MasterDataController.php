@@ -62,7 +62,7 @@ class MasterDataController extends Controller
      */
     public function jalan(Request $request)
     {
-        $query = Jalan::select('id_jalan', 'id_desa', 'nama_jalan', 'klasifikasi');
+        $query = Jalan::select('id_jalan', 'id_desa', 'nama_jalan');
 
         if ($request->filled('id_desa')) {
             $query->where('id_desa', $request->id_desa);
