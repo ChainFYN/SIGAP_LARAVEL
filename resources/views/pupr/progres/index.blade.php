@@ -20,7 +20,7 @@
                     <i class="fa-solid fa-users text-[10px]"></i> {{ $laporan->timLapangan->nama_tim }}
                 </span>
                 @endif
-                @if($laporan->status_bast === 'DIVERIFIKASI')
+                @if($laporan->status_bast === 'DIVERIFIKASI' || $laporan->id_status == 3)
                 <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2.5 py-1 rounded-md">
                     <i class="fa-solid fa-circle-check text-[10px]"></i> ACC Kecamatan (Selesai)
                 </span>
@@ -28,7 +28,7 @@
                 <span class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold px-2.5 py-1 rounded-md">
                     <i class="fa-solid fa-triangle-exclamation text-[10px]"></i> Ditolak Kecamatan (Revisi Mandor)
                 </span>
-                @elseif($laporan->status_bast === 'MENUNGGU_VERIFIKASI')
+                @elseif($laporan->status_bast === 'MENUNGGU_VERIFIKASI' && $currentPersen >= 100)
                 <span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold px-2.5 py-1 rounded-md">
                     <i class="fa-solid fa-hourglass-half text-[10px]"></i> Menunggu Verifikasi Kecamatan
                 </span>
@@ -56,12 +56,12 @@
     </div>
 
     <!-- PESAN VERIFIKASI KECAMATAN (JIKA ADA) -->
-    @if($laporan->status_bast)
-    <div class="mb-6 p-4 rounded-xl border text-xs {{ $laporan->status_bast === 'DITOLAK' ? 'bg-rose-50 border-rose-200 text-rose-900' : ($laporan->status_bast === 'DIVERIFIKASI' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900') }}">
+    @if($laporan->id_status == 3 || in_array($laporan->status_bast, ['DIVERIFIKASI', 'DITOLAK'], true) || ($laporan->status_bast === 'MENUNGGU_VERIFIKASI' && $currentPersen >= 100))
+    <div class="mb-6 p-4 rounded-xl border text-xs {{ $laporan->status_bast === 'DITOLAK' ? 'bg-rose-50 border-rose-200 text-rose-900' : (($laporan->status_bast === 'DIVERIFIKASI' || $laporan->id_status == 3) ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900') }}">
         <div class="font-bold mb-1 flex items-center gap-2">
-            <i class="fa-solid {{ $laporan->status_bast === 'DITOLAK' ? 'fa-circle-xmark text-rose-600' : ($laporan->status_bast === 'DIVERIFIKASI' ? 'fa-circle-check text-emerald-600' : 'fa-clock text-amber-600') }}"></i>
+            <i class="fa-solid {{ $laporan->status_bast === 'DITOLAK' ? 'fa-circle-xmark text-rose-600' : (($laporan->status_bast === 'DIVERIFIKASI' || $laporan->id_status == 3) ? 'fa-circle-check text-emerald-600' : 'fa-clock text-amber-600') }}"></i>
             <span>
-                @if($laporan->status_bast === 'DIVERIFIKASI')
+                @if($laporan->status_bast === 'DIVERIFIKASI' || $laporan->id_status == 3)
                     Verifikasi Kecamatan: Disetujui (ACC)
                 @elseif($laporan->status_bast === 'DITOLAK')
                     Verifikasi Kecamatan: Ditolak (Menunggu Revisi Mandor)
@@ -255,7 +255,7 @@
                         <i class="fa-solid fa-paper-plane"></i> Ajukan Berkas BAST ke Kecamatan
                     </button>
                 </form>
-            @elseif($laporan->status_bast === 'MENUNGGU_VERIFIKASI')
+            @elseif($laporan->status_bast === 'MENUNGGU_VERIFIKASI' && $currentPersen >= 100)
                 <span class="px-4 py-2 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-hourglass-half"></i> Sedang Ditinjau oleh Camat (Menunggu Verifikasi BAST)
                 </span>
