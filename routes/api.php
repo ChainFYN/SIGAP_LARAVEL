@@ -3,9 +3,9 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\LaporanController;
 use App\Http\Controllers\Api\MasterDataController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PuprApiController;
 use App\Http\Controllers\Auth\PasswordResetOtpController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,6 +37,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
+    // Notifikasi (Warga & Mandor PUPR)
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+
     // API PUPR Tim Lapangan (Mobile)
     Route::get('/pupr/tasks', [PuprApiController::class, 'index']);
     Route::post('/pupr/tasks/{id}/progress', [PuprApiController::class, 'updateProgress']);
@@ -49,32 +54,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/laporan', [LaporanController::class, 'index']);
     Route::post('/laporan', [LaporanController::class, 'store']);
     Route::get('/laporan/{id}', [LaporanController::class, 'show']);
-
-    // Notifikasi Warga di Flutter
-    Route::get('/notifications', function (Request $request) {
-        $notifications = $request->user()->notifications()->take(20)->get();
-        $unreadCount = $request->user()->unreadNotifications()->count();
-
-        return response()->json([
-            'success' => true,
-            'unread_count' => $unreadCount,
-            'data' => $notifications,
-        ]);
-    });
-
-    Route::post('/notifications/{id}/read', function (Request $request, $id) {
-        $notification = $request->user()->notifications()->where('id', $id)->first();
-        if ($notification) {
-            $notification->markAsRead();
-        }
-
-        return response()->json(['success' => true, 'message' => 'Notifikasi ditandai dibaca.']);
-    });
-
-    Route::post('/notifications/read-all', function (Request $request) {
-        $request->user()->unreadNotifications->markAsRead();
-
-        return response()->json(['success' => true, 'message' => 'Semua notifikasi ditandai dibaca.']);
-    });
 
 });

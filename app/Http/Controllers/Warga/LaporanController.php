@@ -19,7 +19,20 @@ class LaporanController extends Controller
     public function index(Request $request)
     {
         $wargaId = Session::get('warga_id');
-        $laporan = Laporan::with(['jalan.desa.kecamatan', 'kategori', 'status'])
+        // $laporan = Laporan::with(['jalan.desa.kecamatan', 'kategori', 'status'])
+        //     ->where('id_pengguna', $wargaId)
+        //     ->latest()
+        //     ->get();
+
+        // Di Warga\LaporanController.php pada method index()
+        $laporan = Laporan::with([
+            'jalan.desa.kecamatan',
+            'kategori',
+            'status',
+            'timLapangan',
+            'logProses',
+            'validasi',
+        ])
             ->where('id_pengguna', $wargaId)
             ->latest()
             ->get();

@@ -4,9 +4,13 @@ namespace App\Http\Controllers\Pupr;
 
 use App\Http\Controllers\Controller;
 use App\Models\Laporan;
+use App\Models\Pengguna;
 use App\Models\TimLapangan;
+use App\Notifications\LaporanPUPRNotification;
+use App\Notifications\LaporanWargaNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 class TimLapanganController extends Controller
 {
@@ -43,14 +47,12 @@ class TimLapanganController extends Controller
 
         // Cari laporan aktif yang sedang ditangani oleh masing-masing tim
         foreach ($timLapangan as $tim) {
-            // Prioritaskan laporan dengan status aktif (1: Menunggu Validasi, 2: Diproses PUPR yang belum selesai/diverifikasi BAST)
             $activeLaporan = $tim->laporan
                 ->whereIn('id_status', [1, 2])
                 ->where('status_bast', '!=', 'DIVERIFIKASI')
                 ->sortByDesc('created_at')
                 ->first();
 
-            // Jika tidak ada laporan aktif, pastikan tim berstatus Tersedia (Siaga) dan jangan masukkan laporan baru otomatis
             if (! $activeLaporan && $tim->status === 'Di Lapangan') {
                 $tim->update(['status' => 'Tersedia']);
                 $tim->status = 'Tersedia';
@@ -69,7 +71,6 @@ class TimLapanganController extends Controller
                 }
 
                 $statusName = $activeLaporan->status->nama_status ?? 'Menunggu Validasi';
-                // Jika masih menunggu validasi (id_status == 1), buat progres menjadi 0%
                 if ($activeLaporan->id_status == 1) {
                     $persen = 0;
                     $statusName = 'Menunggu Validasi';
@@ -89,14 +90,12 @@ class TimLapanganController extends Controller
             }
         }
 
-        // Hitung statistik sesuai data tampilan
         $totalTim = $timLapangan->count();
         $timPenugasan = $timLapangan->filter(function ($t) {
             return $t->active_laporan !== null || $t->status === 'Di Lapangan';
         })->count();
         $timSiaga = max(0, $totalTim - $timPenugasan);
 
-        // Ambil daftar laporan untuk modal penugasan tim (laporan yang belum memiliki tim penugasan)
         $laporanTersedia = Laporan::with(['jalan.desa.kecamatan', 'kategori'])
             ->whereIn('id_status', [1, 2])
             ->whereNull('id_tim')
@@ -121,13 +120,12 @@ class TimLapanganController extends Controller
         $tim = TimLapangan::findOrFail($id);
         $tim->update(['status' => 'Di Lapangan']);
 
-        $laporan = Laporan::findOrFail($request->id_laporan);
+        $laporan = Laporan::with(['jalan.desa.kecamatan', 'pengguna'])->findOrFail($request->id_laporan);
         $laporan->update([
             'id_tim' => $tim->id_tim,
             'id_status' => 2, // Diproses PUPR
         ]);
 
-        // Catat di log_proses
         DB::table('log_proses')->insert([
             'id_laporan' => $laporan->id_laporan,
             'id_pengguna' => session('pupr_id'),
@@ -138,7 +136,8 @@ class TimLapanganController extends Controller
             'updated_at' => now(),
         ]);
 
-        $kodeTiket = 'LP-'.($laporan->created_at ? $laporan->created_at->format('Y') : date('Y')).'-'.str_pad($laporan->id_laporan, 4, '0', STR_PAD_LEFT);
+        $kodeTiket = $this->formatKodeTiket($laporan);
+        $this->kirimNotifikasiPenugasan($laporan, $tim, $kodeTiket);
 
         return back()->with('success', "{$tim->nama_tim} berhasil ditugaskan untuk penanganan {$kodeTiket}.");
     }
@@ -150,12 +149,7 @@ class TimLapanganController extends Controller
         ]);
 
         $tim = TimLapangan::findOrFail($request->id_tim);
-
-        if ($tim->status !== 'Tersedia') {
-            return back()->with('error', "{$tim->nama_tim} saat ini tidak tersedia atau sedang bertugas.");
-        }
-
-        $laporan = Laporan::findOrFail($id);
+        $laporan = Laporan::with(['jalan.desa.kecamatan', 'pengguna'])->findOrFail($id);
 
         $tim->update(['status' => 'Di Lapangan']);
 
@@ -174,7 +168,8 @@ class TimLapanganController extends Controller
             'updated_at' => now(),
         ]);
 
-        $kodeTiket = 'LP-'.($laporan->created_at ? $laporan->created_at->format('Y') : date('Y')).'-'.str_pad($laporan->id_laporan, 4, '0', STR_PAD_LEFT);
+        $kodeTiket = $this->formatKodeTiket($laporan);
+        $this->kirimNotifikasiPenugasan($laporan, $tim, $kodeTiket);
 
         return back()->with('success', "{$tim->nama_tim} berhasil ditugaskan untuk penanganan {$kodeTiket}.");
     }
@@ -211,5 +206,49 @@ class TimLapanganController extends Controller
         ]);
 
         return back()->with('success', 'Jumlah personel berhasil diupdate.');
+    }
+
+    private function formatKodeTiket(Laporan $laporan): string
+    {
+        $tahun = $laporan->created_at ? $laporan->created_at->format('Y') : date('Y');
+
+        return 'LP-'.$tahun.'-'.str_pad((string) $laporan->id_laporan, 4, '0', STR_PAD_LEFT);
+    }
+
+    private function kirimNotifikasiPenugasan(Laporan $laporan, TimLapangan $tim, string $kodeTiket): void
+    {
+        $namaJalan = $laporan->jalan->nama_jalan
+            ?? $laporan->nama_jalan
+            ?? $laporan->lokasi_patokan
+            ?? 'Ruas Jalan';
+
+        $mandorList = Pengguna::where('id_tim', $tim->id_tim)
+            ->where('id_peran', 5)
+            ->get();
+
+        if ($mandorList->isNotEmpty()) {
+            Notification::send(
+                $mandorList,
+                new LaporanPUPRNotification(
+                    tipe: 'disposisi_baru',
+                    judul: "Disposisi Baru: {$kodeTiket}",
+                    pesan: "{$tim->nama_tim} ditugaskan menangani {$namaJalan}.",
+                    idLaporan: (int) $laporan->id_laporan,
+                    url: route('pupr.dashboard'),
+                )
+            );
+        }
+
+        if ($laporan->pengguna && class_exists(LaporanWargaNotification::class)) {
+            $laporan->pengguna->notify(
+                new LaporanWargaNotification(
+                    tipe: 'diproses_pupr',
+                    judul: "Penanganan Dimulai: {$kodeTiket}",
+                    pesan: "Laporan di {$namaJalan} telah ditugaskan ke {$tim->nama_tim} PUPR.",
+                    idLaporan: (int) $laporan->id_laporan,
+                    url: route('warga.laporan.show', $laporan->id_laporan),
+                )
+            );
+        }
     }
 }

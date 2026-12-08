@@ -26,8 +26,18 @@ class DashboardController extends Controller
         $wargaId = Session::get('warga_id');
         $status = request('status');
 
-        $laporanQuery = Laporan::with(['jalan.desa.kecamatan', 'kategori', 'status'])
-            ->where('id_pengguna', $wargaId);
+        // $laporanQuery = Laporan::with(['jalan.desa.kecamatan', 'kategori', 'status'])
+        //     ->where('id_pengguna', $wargaId);
+
+        // Di Warga\DashboardController.php
+        $laporanQuery = Laporan::with([
+            'jalan.desa.kecamatan',
+            'kategori',
+            'status',
+            'timLapangan',
+            'logProses',
+            'validasi',
+        ])->where('id_pengguna', $wargaId);
 
         $laporan = $applyTimeFilter($laporanQuery)
             ->when($status === 'pending', fn ($query) => $query->where('id_status', 1))

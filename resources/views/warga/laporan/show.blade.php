@@ -1,8 +1,23 @@
+
+
 @extends('warga.layouts.app')
 
 @section('title', 'Detail Laporan LP-' . $laporan->created_at->format('Y') . '-' . str_pad($laporan->id_laporan, 4, '0', STR_PAD_LEFT))
 
 @section('content')
+@php
+    $isTerverifikasi = $laporan->id_status == 3
+        || in_array($laporan->status_bast ?? '', ['DIVERIFIKASI', 'DITERIMA'], true);
+
+    $logs = $laporan->relationLoaded('logProses') ? $laporan->logProses : collect();
+    $latestLog = $logs->sortByDesc('id_log')->sortByDesc('created_at')->first();
+    $fotoHasilPupr = $logs->whereNotNull('url_foto_selesai')
+        ->where('url_foto_selesai', '!=', '')
+        ->sortByDesc('id_log')
+        ->sortByDesc('created_at')
+        ->first()?->url_foto_selesai;
+@endphp
+
 <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <!-- BREADCRUMB & HEADER -->
@@ -17,15 +32,17 @@
                 @php
                     $badgeBg = 'bg-slate-100 text-slate-700 border-slate-200';
                     $dotColor = 'bg-slate-400';
-                    if($laporan->id_status == 1) {
+                    $statusLabel = $laporan->status->nama_status ?? 'Menunggu';
+                    if($isTerverifikasi) {
+                        $badgeBg = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                        $dotColor = 'bg-emerald-500';
+                        $statusLabel = 'Selesai & Terverifikasi';
+                    } elseif($laporan->id_status == 1) {
                         $badgeBg = 'bg-amber-50 text-amber-800 border-amber-200';
                         $dotColor = 'bg-amber-500';
                     } elseif($laporan->id_status == 2) {
                         $badgeBg = 'bg-blue-50 text-blue-800 border-blue-200';
                         $dotColor = 'bg-blue-500';
-                    } elseif($laporan->id_status == 3) {
-                        $badgeBg = 'bg-emerald-50 text-emerald-800 border-emerald-200';
-                        $dotColor = 'bg-emerald-500';
                     } elseif($laporan->id_status == 4) {
                         $badgeBg = 'bg-red-50 text-red-800 border-red-200';
                         $dotColor = 'bg-red-500';
@@ -33,7 +50,7 @@
                 @endphp
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border {{ $badgeBg }}">
                     <span class="w-2 h-2 rounded-full {{ $dotColor }}"></span>
-                    {{ $laporan->status->nama_status ?? 'Menunggu' }}
+                    {{ $statusLabel }}
                 </span>
             </div>
             <p class="text-xs text-slate-500 mt-1">Diajukan pada {{ $laporan->created_at->format('d F Y, H:i') }} WIB</p>
@@ -75,6 +92,71 @@
                     @endif
                 </div>
             </div>
+
+            <!-- HASIL PEKERJAAN PUPR TERVERIFIKASI KECAMATAN -->
+            @if($isTerverifikasi)
+                <div class="bg-emerald-50/50 rounded-2xl border border-emerald-200 shadow-xs p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2 border-b border-emerald-200/80">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                            <h2 class="text-sm font-bold text-emerald-950">Hasil Pekerjaan PUPR Terverifikasi Kecamatan</h2>
+                        </div>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                            Terverifikasi Kecamatan
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                        <div class="bg-white rounded-xl p-3.5 border border-emerald-200/70">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Tim Pelaksana PUPR</span>
+                            <p class="text-xs font-extrabold text-slate-900">
+                                {{ $laporan->timLapangan->nama_tim ?? 'Tim Teknis PUPR' }}
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-3.5 border border-emerald-200/70">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Nomor BAST</span>
+                            <p class="text-xs font-mono font-bold text-slate-900">
+                                {{ $laporan->no_bast ?: 'Terlampir di Verifikasi' }}
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-3.5 border border-emerald-200/70">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Tanggal Verifikasi</span>
+                            <p class="text-xs font-bold text-slate-900">
+                                @if(!empty($laporan->tgl_verifikasi_bast))
+                                    {{ \Carbon\Carbon::parse($laporan->tgl_verifikasi_bast)->format('d M Y, H:i') }} WIB
+                                @else
+                                    {{ $laporan->updated_at->format('d M Y, H:i') }} WIB
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+
+                    @if(!empty($laporan->catatan_bast) || !empty($latestLog?->catatan_update))
+                        <div class="bg-white rounded-xl p-4 border border-emerald-200/70 text-xs text-slate-700 leading-relaxed mb-4">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block mb-1">
+                                Ringkasan Hasil & Catatan Verifikasi
+                            </span>
+                            @if(!empty($laporan->catatan_bast))
+                                <p class="font-medium text-emerald-950 mb-1">{{ $laporan->catatan_bast }}</p>
+                            @endif
+                            @if(!empty($latestLog?->catatan_update))
+                                <p class="text-slate-600">{{ $latestLog->catatan_update }}</p>
+                            @endif
+                        </div>
+                    @endif
+
+                    @if(!empty($fotoHasilPupr))
+                        <div class="bg-white rounded-xl p-3.5 border border-emerald-200/70">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block mb-2">
+                                Dokumentasi Hasil Pekerjaan PUPR
+                            </span>
+                            <img src="{{ asset('storage/' . $fotoHasilPupr) }}" alt="Foto hasil pekerjaan PUPR" class="max-h-80 w-auto max-w-full rounded-lg border border-slate-200 object-contain">
+                        </div>
+                    @endif
+                </div>
+            @endif
 
             <!-- DETAIL LOKASI & DESKRIPSI -->
             <div class="bg-[#F5F5F5] saturate-50 rounded-2xl border border-slate-200 shadow-xs p-6">
@@ -246,14 +328,14 @@
 
                     <!-- STEP 4: SELESAI -->
                     <div class="relative pl-6">
-                        @if($laporan->id_status == 3)
+                        @if($isTerverifikasi)
                             <div class="absolute -left-[19px] top-0 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shadow-xs">
                                 <i class="fa-solid fa-check-double"></i>
                             </div>
-                            <h3 class="text-xs font-extrabold text-emerald-800">Perbaikan Selesai 100%</h3>
-                            <p class="text-[11px] text-slate-600 mt-0.5">Ruas jalan telah selesai diperbaiki dan diverifikasi oleh pengawas UPT.</p>
+                            <h3 class="text-xs font-extrabold text-emerald-800">Perbaikan Selesai & Terverifikasi Kecamatan</h3>
+                            <p class="text-[11px] text-slate-600 mt-0.5">Ruas jalan telah selesai diperbaiki dan disahkan oleh pihak Kecamatan.</p>
                             <span class="text-[10px] text-slate-400 mt-1 block">
-                                {{ $laporan->updated_at->format('d M Y, H:i') }} WIB
+                                {{ !empty($laporan->tgl_verifikasi_bast) ? \Carbon\Carbon::parse($laporan->tgl_verifikasi_bast)->format('d M Y, H:i') : $laporan->updated_at->format('d M Y, H:i') }} WIB
                             </span>
                         @elseif($laporan->id_status == 4)
                             <div class="absolute -left-[19px] top-0 w-8 h-8 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center text-xs font-bold">
