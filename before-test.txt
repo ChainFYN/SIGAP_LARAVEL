@@ -1,0 +1,25 @@
+﻿
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\ExampleTest[39m
+  [32;1mΓ£ô[39;22m[90m [39m[90mthat true is true[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ExampleTest[39m
+  [32;1mΓ£ô[39;22m[90m [39m[90mthe application returns a successful response[39m[90m                                                                         [39m [90m4.68s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PasswordResetOtpTest[39m
+  [32;1mΓ£ô[39;22m[90m [39m[90mforgot password page is accessible[39m[90m                                                                                    [39m [90m4.63s[39m  
+  [32;1mΓ£ô[39;22m[90m [39m[90msend otp validation fails when email not registered[39m[90m                                                                   [39m [90m1.67s[39m  
+  [32;1mΓ£ô[39;22m[90m [39m[90msend otp success creates hashed otp and sends email[39m[90m                                                                   [39m [90m1.86s[39m  
+  [32;1mΓ£ô[39;22m[90m [39m[90msending new otp removes old otp[39m[90m                                                                                       [39m [90m0.03s[39m  
+  [32;1mΓ£ô[39;22m[90m [39m[90mreset password page is accessible[39m[90m                                                                                     [39m [90m0.10s[39m  
+  [32;1mΓ£ô[39;22m[90m [39m[90mreset password fails with invalid otp[39m[90m                                                                                 [39m [90m0.17s[39m  
+  [32;1mΓ£ô[39;22m[90m [39m[90mreset password locks out after max attempts[39m[90m                                                                           [39m [90m0.03s[39m  
+  [32;1mΓ£ô[39;22m[90m [39m[90mreset password fails when otp expired[39m[90m                                                                                 [39m [90m0.03s[39m  
+  [32;1mΓ£ô[39;22m[90m [39m[90mreset password success updates password and deletes otp[39m[90m                                                               [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PuprProgresDetailViewTest[39m
+  [32;1mΓ£ô[39;22m[90m [39m[90mverifikasi kecamatan menunggu pemeriksaan tidak muncul sebelum 100 persen dan dikirim[39m[90m                                 [39m [90m1.00s[39m  
+  [32;1mΓ£ô[39;22m[90m [39m[90mverifikasi kecamatan muncul saat 100 persen dan sudah dikirim atau diverifikasi[39m[90m                                       [39m [90m0.05s[39m  
+
+  [90mTests:[39m    [32;1m13 passed[39;22m[90m (60 assertions)[39m
+  [90mDuration:[39m [39m15.47s[39m
+

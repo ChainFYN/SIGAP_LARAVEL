@@ -100,10 +100,9 @@ class WargaAuthController extends Controller
             'telepon.digits_between' => 'Nomor telepon harus terdiri dari 11-12 digit angka.',
         ]);
 
-
         $telepon = str_starts_with($request->telepon, '0')
             ? $request->telepon
-            : '0' . $request->telepon;
+            : '0'.$request->telepon;
 
         $user = Pengguna::create([
             'nik' => $request->nik,

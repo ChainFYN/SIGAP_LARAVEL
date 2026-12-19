@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Validasi extends Model
 {
+    public const STATUS_VALID = 'VALID';
+
+    public const STATUS_TIDAK_VALID = 'TIDAK_VALID';
+
     protected $table = 'validasi';
 
     protected $primaryKey = 'id_validasi';

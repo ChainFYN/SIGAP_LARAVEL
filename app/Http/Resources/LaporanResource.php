@@ -34,9 +34,9 @@ class LaporanResource extends JsonResource
                 if ($latestLog && preg_match('/Progres\s*(\d+)%/i', $latestLog->catatan_update, $matches)) {
                     return (int) $matches[1];
                 }
+
                 return 0;
             })(),
-
 
             // Format koordinat GPS
             'koordinat' => [

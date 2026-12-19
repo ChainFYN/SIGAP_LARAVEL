@@ -118,6 +118,7 @@ class PasswordResetOtpController extends Controller
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg, 'errors' => ['otp' => [$msg]]], 422);
             }
+
             return back()->withInput($request->only('email'))->withErrors(['otp' => $msg]);
         }
 
@@ -129,6 +130,7 @@ class PasswordResetOtpController extends Controller
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg, 'errors' => ['otp' => [$msg]]], 422);
             }
+
             return back()->withInput($request->only('email'))->withErrors(['otp' => $msg]);
         }
 
@@ -140,6 +142,7 @@ class PasswordResetOtpController extends Controller
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg, 'errors' => ['otp' => [$msg]]], 422);
             }
+
             return back()->withInput($request->only('email'))->withErrors(['otp' => $msg]);
         }
 
@@ -155,6 +158,7 @@ class PasswordResetOtpController extends Controller
                 if ($request->expectsJson()) {
                     return response()->json(['success' => false, 'message' => $msg, 'errors' => ['otp' => [$msg]]], 422);
                 }
+
                 return back()->withInput($request->only('email'))->withErrors(['otp' => $msg]);
             }
 
@@ -162,6 +166,7 @@ class PasswordResetOtpController extends Controller
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg, 'errors' => ['otp' => [$msg]]], 422);
             }
+
             return back()->withInput($request->only('email'))->withErrors(['otp' => $msg]);
         }
 
@@ -172,6 +177,7 @@ class PasswordResetOtpController extends Controller
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg, 'errors' => ['email' => [$msg]]], 404);
             }
+
             return back()->withInput($request->only('email'))->withErrors(['email' => $msg]);
         }
 

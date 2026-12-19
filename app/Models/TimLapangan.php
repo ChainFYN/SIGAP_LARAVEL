@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class TimLapangan extends Model
 {
+    public const STATUS_TERSEDIA = 'Tersedia';
+
     protected $table = 'tim_lapangan';
 
     protected $primaryKey = 'id_tim';

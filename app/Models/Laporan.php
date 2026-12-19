@@ -2,11 +2,30 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class Laporan extends Model
 {
+    public const STATUS_MENUNGGU = 1;
+
+    public const STATUS_DIPROSES = 2;
+
+    public const STATUS_SELESAI = 3;
+
+    public const STATUS_DITOLAK = 4;
+
+    public const BAST_MENUNGGU = 'MENUNGGU_VERIFIKASI';
+
+    public const BAST_DIVERIFIKASI = 'DIVERIFIKASI';
+
+    public const BAST_DITOLAK = 'DITOLAK';
+
+    public const BAHAYA_TINGGI = 'Bahaya Tinggi';
+
+    public const BAHAYA_SEDANG = 'Sedang';
+
     protected $table = 'laporan';
 
     protected $primaryKey = 'id_laporan';
@@ -100,10 +119,10 @@ class Laporan extends Model
         return Attribute::make(
             get: function () {
                 return match ((int) $this->id_status) {
-                    1 => 'bg-amber-50 text-amber-700 border-amber-200',      // Menunggu
-                    2 => 'bg-blue-50 text-blue-700 border-blue-200',        // Diproses
-                    3 => 'bg-emerald-50 text-emerald-700 border-emerald-200', // Selesai
-                    4 => 'bg-rose-50 text-rose-700 border-rose-200',          // Ditolak
+                    self::STATUS_MENUNGGU => 'bg-amber-50 text-amber-700 border-amber-200',
+                    self::STATUS_DIPROSES => 'bg-blue-50 text-blue-700 border-blue-200',
+                    self::STATUS_SELESAI => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                    self::STATUS_DITOLAK => 'bg-rose-50 text-rose-700 border-rose-200',
                     default => 'bg-slate-50 text-slate-700 border-slate-200',
                 };
             }
@@ -164,5 +183,76 @@ class Laporan extends Model
     public function timLapangan()
     {
         return $this->belongsTo(TimLapangan::class, 'id_tim', 'id_tim');
+    }
+
+    /* =========================================================================
+     * SCOPES & QUERY HELPERS
+     * ========================================================================= */
+
+    /**
+     * Filter laporan berdasarkan tanggal dibuat (created_at).
+     */
+    public function scopeCreatedWithinTimeFilter(Builder $query, string $timeFilter): Builder
+    {
+        return match ($timeFilter) {
+            'hari_ini', 'today' => $query->whereDate('created_at', now()->today()),
+            'kemarin', 'yesterday' => $query->whereDate('created_at', now()->subDay()->toDateString()),
+            '1_minggu', 'minggu_ini', 'week' => $query->where('created_at', '>=', now()->subDays(7)->startOfDay()),
+            '1_bulan', 'bulan_ini', 'month' => $query->where('created_at', '>=', now()->subDays(30)->startOfDay()),
+            default => $query,
+        };
+    }
+
+    /**
+     * Filter laporan berdasarkan aktivitas terbaru (updated_at atau created_at).
+     */
+    public function scopeActivityWithinTimeFilter(Builder $query, string $timeFilter): Builder
+    {
+        return match ($timeFilter) {
+            'hari_ini', 'today' => $query->where(function (Builder $q): void {
+                $q->whereDate('updated_at', now()->today())
+                    ->orWhereDate('created_at', now()->today());
+            }),
+            'kemarin', 'yesterday' => $query->where(function (Builder $q): void {
+                $q->whereDate('updated_at', now()->subDay()->toDateString())
+                    ->orWhereDate('created_at', now()->subDay()->toDateString());
+            }),
+            '1_minggu', 'minggu_ini', 'week' => $query->where(function (Builder $q): void {
+                $q->where('updated_at', '>=', now()->subDays(7)->startOfDay())
+                    ->orWhere('created_at', '>=', now()->subDays(7)->startOfDay());
+            }),
+            '1_bulan', 'bulan_ini', 'month' => $query->where(function (Builder $q): void {
+                $q->where('updated_at', '>=', now()->subDays(30)->startOfDay())
+                    ->orWhere('created_at', '>=', now()->subDays(30)->startOfDay());
+            }),
+            default => $query,
+        };
+    }
+
+    /**
+     * Urutkan laporan berdasarkan tingkat urgensi kerusakan lalu waktu dibuat terbaru.
+     */
+    public function scopeOrderByUrgency(Builder $query): Builder
+    {
+        return $query->orderByRaw('CASE
+                WHEN tingkat_bahaya = ? THEN 1
+                WHEN tingkat_bahaya = ? THEN 2
+                ELSE 3
+            END', [self::BAHAYA_TINGGI, self::BAHAYA_SEDANG])
+            ->orderBy('created_at', 'desc');
+    }
+
+    /**
+     * Mengubah kode filter waktu menjadi label yang mudah dibaca.
+     */
+    public static function timeFilterLabel(string $timeFilter): string
+    {
+        return match ($timeFilter) {
+            'hari_ini', 'today' => 'Hari Ini',
+            'kemarin', 'yesterday' => 'Kemarin',
+            '1_minggu', 'minggu_ini', 'week' => '1 Minggu Terakhir',
+            '1_bulan', 'bulan_ini', 'month' => 'Sebulan Terakhir',
+            default => 'Semua Waktu',
+        };
     }
 }
