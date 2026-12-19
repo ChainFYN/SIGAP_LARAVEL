@@ -15,8 +15,11 @@ class PuprProgresDetailViewTest extends TestCase
     use RefreshDatabase;
 
     private int $puprId;
+
     private int $wargaId;
+
     private int $jalanId;
+
     private int $kategoriId;
 
     protected function setUp(): void

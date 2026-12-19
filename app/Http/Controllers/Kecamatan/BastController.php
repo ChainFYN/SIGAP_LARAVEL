@@ -9,91 +9,67 @@ use App\Models\Pengguna;
 use App\Models\TimLapangan;
 use App\Notifications\LaporanPUPRNotification;
 use App\Notifications\LaporanWargaNotification;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Session;
 
 class BastController extends Controller
 {
-    public function index(Request $request)
+    /**
+     * Menampilkan halaman verifikasi berkas hasil pekerjaan PUPR (BAST) oleh kecamatan.
+     */
+    public function index(Request $request): View
     {
-        $timeFilter = $request->query('waktu', 'all');
-        $tab = $request->query('tab', 'antrean');
-        $tab = $tab === 'selesai' ? 'selesai' : 'antrean';
-        $search = $request->query('search', '');
+        $timeFilter = (string) $request->query('waktu', 'all');
+        $tab = $request->query('tab', 'antrean') === 'selesai' ? 'selesai' : 'antrean';
+        $search = (string) $request->query('search', '');
         $selectedId = $request->query('ticket');
 
-        $applyTimeFilter = function ($query) use ($timeFilter) {
-            return match ($timeFilter) {
-                'hari_ini', 'today' => $query->where(function ($q) {
-                    $q->whereDate('updated_at', now()->today())
-                        ->orWhereDate('created_at', now()->today());
-                }),
-                'kemarin', 'yesterday' => $query->where(function ($q) {
-                    $q->whereDate('updated_at', now()->subDay()->toDateString())
-                        ->orWhereDate('created_at', now()->subDay()->toDateString());
-                }),
-                '1_minggu', 'minggu_ini', 'week' => $query->where(function ($q) {
-                    $q->where('updated_at', '>=', now()->subDays(7)->startOfDay())
-                        ->orWhere('created_at', '>=', now()->subDays(7)->startOfDay());
-                }),
-                '1_bulan', 'bulan_ini', 'month' => $query->where(function ($q) {
-                    $q->where('updated_at', '>=', now()->subDays(30)->startOfDay())
-                        ->orWhere('created_at', '>=', now()->subDays(30)->startOfDay());
-                }),
-                default => $query,
-            };
-        };
-
-        $antreanScope = function ($query) {
-            return $query->where(function ($q) {
-                $q->where('status_bast', 'MENUNGGU_VERIFIKASI')
-                    ->orWhere(function ($q2) {
-                        $q2->where('id_status', 3)->whereNull('status_bast');
+        $antreanScope = function (Builder $query): Builder {
+            return $query->where(function (Builder $subQuery): void {
+                $subQuery->where('status_bast', Laporan::BAST_MENUNGGU)
+                    ->orWhere(function (Builder $legacyQuery): void {
+                        $legacyQuery->where('id_status', Laporan::STATUS_SELESAI)
+                            ->whereNull('status_bast');
                     });
             });
         };
 
-        $selesaiScope = function ($query) {
-            return $query->where('id_status', 3)
-                ->where('status_bast', 'DIVERIFIKASI');
+        $selesaiScope = function (Builder $query): Builder {
+            return $query->where('id_status', Laporan::STATUS_SELESAI)
+                ->where('status_bast', Laporan::BAST_DIVERIFIKASI);
         };
 
-        // Hitung jumlah tab sesuai filter waktu aktif
-        $antreanCount = $applyTimeFilter($antreanScope(Laporan::query()))->count();
-        $selesaiCount = $applyTimeFilter($selesaiScope(Laporan::query()))->count();
+        $antreanCount = $antreanScope(Laporan::activityWithinTimeFilter($timeFilter))->count();
+        $selesaiCount = $selesaiScope(Laporan::activityWithinTimeFilter($timeFilter))->count();
 
-        // Query daftar laporan berdasarkan tab aktif
-        $query = Laporan::with(['jalan.desa.kecamatan', 'kategori', 'pengguna', 'logProses']);
+        $query = Laporan::with(['jalan.desa.kecamatan', 'kategori', 'pengguna', 'logProses'])
+            ->activityWithinTimeFilter($timeFilter);
         $query = $tab === 'selesai' ? $selesaiScope($query) : $antreanScope($query);
-        $query = $applyTimeFilter($query);
 
-        if (! empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('id_laporan', 'like', "%{$search}%")
+        if ($search !== '') {
+            $query->where(function (Builder $subQuery) use ($search): void {
+                $subQuery->where('id_laporan', 'like', "%{$search}%")
                     ->orWhere('deskripsi', 'like', "%{$search}%")
-                    ->orWhereHas('pengguna', fn ($q2) => $q2->where('nama_lengkap', 'like', "%{$search}%"))
-                    ->orWhereHas('jalan', fn ($q2) => $q2->where('nama_jalan', 'like', "%{$search}%"));
+                    ->orWhereHas('pengguna', fn ($userQuery) => $userQuery->where('nama_lengkap', 'like', "%{$search}%"))
+                    ->orWhereHas('jalan', fn ($roadQuery) => $roadQuery->where('nama_jalan', 'like', "%{$search}%"));
             });
         }
 
         $laporan_bast = $query->orderBy('updated_at', 'desc')->get();
 
-        $activeBast = null;
-        if ($selectedId) {
-            $activeBast = $laporan_bast->firstWhere('id_laporan', (int) $selectedId);
-        }
+        $activeBast = $selectedId
+            ? $laporan_bast->firstWhere('id_laporan', (int) $selectedId)
+            : null;
+
         if (! $activeBast && $laporan_bast->isNotEmpty()) {
             $activeBast = $laporan_bast->first();
         }
 
-        $filterLabel = match ($timeFilter) {
-            'hari_ini', 'today' => 'Hari Ini',
-            'kemarin', 'yesterday' => 'Kemarin',
-            '1_minggu', 'minggu_ini', 'week' => '1 Minggu Terakhir',
-            '1_bulan', 'bulan_ini', 'month' => 'Sebulan Terakhir',
-            default => 'Semua Waktu',
-        };
+        $filterLabel = Laporan::timeFilterLabel($timeFilter);
 
         $viewData = compact(
             'laporan_bast',
@@ -113,87 +89,144 @@ class BastController extends Controller
         return view('kecamatan.bast.index', $viewData);
     }
 
-    public function update(Request $request, $id)
+    /**
+     * Memproses keputusan akhir verifikasi Laporan PUPR (ACC selesai atau tolak untuk revisi).
+     */
+    public function update(Request $request, int $id): RedirectResponse
     {
+        $kecamatanId = (int) session('kecamatan_id');
+        abort_if($kecamatanId <= 0, 403, 'Sesi verifikator kecamatan tidak valid.');
+
+        $validated = $request->validate([
+            'action' => ['nullable', 'in:acc,reject'],
+            'catatan' => ['nullable', 'string', 'max:1000'],
+        ]);
+
         $laporan = Laporan::with(['jalan', 'pengguna'])->findOrFail($id);
-        $action = $request->input('action', 'acc');
-        $catatan = trim((string) $request->input('catatan', ''));
-        $kecamatanId = Session::get('kecamatan_id') ?? 1;
+        $action = $validated['action'] ?? 'acc';
+        $catatan = trim((string) ($validated['catatan'] ?? ''));
 
         if ($action === 'acc') {
-            // Camat verifikasi Laporan PUPR dan kirim ke warga
-            $laporan->update([
-                'id_status' => 3, // Selesai resmi
-                'status_bast' => 'DIVERIFIKASI',
-                'catatan_bast' => $catatan ?: 'Telah dilakukan uji petik lapangan dan disetujui Laporan PUPR.',
-                'tgl_verifikasi_bast' => now(),
-            ]);
-
-            // Kembalikan status tim lapangan menjadi Tersedia (Siaga)
-            if ($laporan->id_tim) {
-                TimLapangan::where('id_tim', $laporan->id_tim)->update(['status' => 'Tersedia']);
-            }
-
-            LogProses::create([
-                'id_laporan' => $laporan->id_laporan,
-                'id_pengguna' => $kecamatanId,
-                'id_status' => 3,
-                'catatan_update' => 'Laporan PUPR diverifikasi Camat & diterbitkan ke warga. Catatan: '.($catatan ?: 'Lolos uji petik & spesifikasi teknis.'),
-            ]);
-
-            // 1. Notifikasi ke Petugas PUPR bahwa Laporan PUPR disetujui resmi
-            $petugasPupr = Pengguna::where('id_peran', 3)->get();
-            Notification::send($petugasPupr, new LaporanPUPRNotification(
-                'bast_disetujui',
-                'Laporan PUPR Diverifikasi Camat (Selesai)',
-                "Laporan PUPR LP-{$laporan->id_laporan} di ".($laporan->jalan->nama_jalan ?? 'jalan desa').' telah diverifikasi & disetujui oleh Camat.',
-                $laporan->id_laporan,
-                route('pupr.riwayat', ['status' => '100'])
-            ));
-
-            // 2. Notifikasi ke Warga Pelapor bahwa jalan selesai diperbaiki
-            if ($laporan->pengguna) {
-                $laporan->pengguna->notify(new LaporanWargaNotification(
-                    'laporan_selesai',
-                    'Jalan Selesai Diperbaiki & Laporan PUPR Sah',
-                    'Kabar baik! Perbaikan jalan di '.($laporan->jalan->nama_jalan ?? 'lokasi laporan Anda').' telah selesai 100% dan disahkan melalui Laporan PUPR.',
-                    $laporan->id_laporan,
-                    route('warga.laporan.show', $laporan->id_laporan)
-                ));
-            }
+            $this->approveBastReport($laporan, $kecamatanId, $catatan);
 
             return redirect()->route('kecamatan.bast.index')
                 ->with('status', "Laporan PUPR LP-{$laporan->id_laporan} berhasil diverifikasi & dikirim ke warga!")
                 ->with('status_type', 'success');
-        } else {
-            // Tolak / Minta Perbaikan Lapangan ke PUPR
+        }
+
+        $this->rejectBastReport($laporan, $kecamatanId, $catatan);
+
+        return redirect()->route('kecamatan.bast.index')
+            ->with('status', "Laporan PUPR LP-{$laporan->id_laporan} ditolak dan dikembalikan ke Dinas PUPR untuk perbaikan.")
+            ->with('status_type', 'warning');
+    }
+
+    /**
+     * Mengesahkan pekerjaan 100% dari PUPR, membebaskan tim lapangan, dan mengirim notifikasi.
+     */
+    private function approveBastReport(Laporan $laporan, int $kecamatanId, string $catatan): void
+    {
+        $resolvedNote = $catatan !== ''
+            ? $catatan
+            : 'Telah dilakukan uji petik lapangan dan disetujui Laporan PUPR.';
+
+        DB::transaction(function () use ($laporan, $kecamatanId, $catatan, $resolvedNote): void {
             $laporan->update([
-                'id_status' => 2, // Kembali Diproses PUPR
-                'status_bast' => 'DITOLAK',
-                'catatan_bast' => $catatan ?: 'Diminta perbaikan minor oleh Kecamatan.',
+                'id_status' => Laporan::STATUS_SELESAI,
+                'status_bast' => Laporan::BAST_DIVERIFIKASI,
+                'catatan_bast' => $resolvedNote,
                 'tgl_verifikasi_bast' => now(),
             ]);
 
-            // KIRIM NOTIFIKASI KE PETUGAS PUPR
-            $petugasPupr = Pengguna::where('id_peran', 3)->get();
-            Notification::send($petugasPupr, new LaporanPUPRNotification(
-                'bast_ditolak',
-                'Laporan PUPR Ditolak (Perlu Perbaikan)',
-                "Laporan LP-{$laporan->id_laporan} perlu perbaikan: ".($catatan ?: 'Perbaikan minor belum sesuai.'),
-                $laporan->id_laporan,
-                route('pupr.progres.show', $laporan->id_laporan)
-            ));
+            if ($laporan->id_tim) {
+                TimLapangan::where('id_tim', $laporan->id_tim)
+                    ->update(['status' => TimLapangan::STATUS_TERSEDIA]);
+            }
 
             LogProses::create([
                 'id_laporan' => $laporan->id_laporan,
                 'id_pengguna' => $kecamatanId,
-                'id_status' => 2,
-                'catatan_update' => 'Laporan PUPR ditolak oleh Camat. Diminta perbaikan lapangan: '.($catatan ?: 'Perbaikan minor belum memenuhi toleransi.'),
+                'id_status' => Laporan::STATUS_SELESAI,
+                'catatan_update' => 'Laporan PUPR diverifikasi Camat & diterbitkan ke warga. Catatan: '
+                    .($catatan !== '' ? $catatan : 'Lolos uji petik & spesifikasi teknis.'),
+            ]);
+        });
+
+        $this->notifyPuprOfficers(
+            $laporan,
+            'bast_disetujui',
+            'Laporan PUPR Diverifikasi Camat (Selesai)',
+            "Laporan PUPR LP-{$laporan->id_laporan} di ".($laporan->jalan->nama_jalan ?? 'jalan desa').' telah diverifikasi & disetujui oleh Camat.',
+            route('pupr.riwayat', ['status' => '100'])
+        );
+
+        if ($laporan->pengguna) {
+            $laporan->pengguna->notify(new LaporanWargaNotification(
+                'laporan_selesai',
+                'Jalan Selesai Diperbaiki & Laporan PUPR Sah',
+                'Kabar baik! Perbaikan jalan di '.($laporan->jalan->nama_jalan ?? 'lokasi laporan Anda').' telah selesai 100% dan disahkan melalui Laporan PUPR.',
+                $laporan->id_laporan,
+                route('warga.laporan.show', $laporan->id_laporan)
+            ));
+        }
+    }
+
+    /**
+     * Menolak berkas BAST dan mengembalikan laporan ke Dinas PUPR untuk perbaikan lapangan.
+     */
+    private function rejectBastReport(Laporan $laporan, int $kecamatanId, string $catatan): void
+    {
+        $rejectedNote = $catatan !== ''
+            ? $catatan
+            : 'Diminta perbaikan minor oleh Kecamatan.';
+
+        DB::transaction(function () use ($laporan, $kecamatanId, $catatan, $rejectedNote): void {
+            $laporan->update([
+                'id_status' => Laporan::STATUS_DIPROSES,
+                'status_bast' => Laporan::BAST_DITOLAK,
+                'catatan_bast' => $rejectedNote,
+                'tgl_verifikasi_bast' => now(),
             ]);
 
-            return redirect()->route('kecamatan.bast.index')
-                ->with('status', "Laporan PUPR LP-{$laporan->id_laporan} ditolak dan dikembalikan ke Dinas PUPR untuk perbaikan.")
-                ->with('status_type', 'warning');
+            LogProses::create([
+                'id_laporan' => $laporan->id_laporan,
+                'id_pengguna' => $kecamatanId,
+                'id_status' => Laporan::STATUS_DIPROSES,
+                'catatan_update' => 'Laporan PUPR ditolak oleh Camat. Diminta perbaikan lapangan: '
+                    .($catatan !== '' ? $catatan : 'Perbaikan minor belum memenuhi toleransi.'),
+            ]);
+        });
+
+        $this->notifyPuprOfficers(
+            $laporan,
+            'bast_ditolak',
+            'Laporan PUPR Ditolak (Perlu Perbaikan)',
+            "Laporan LP-{$laporan->id_laporan} perlu perbaikan: ".($catatan !== '' ? $catatan : 'Perbaikan minor belum sesuai.'),
+            route('pupr.progres.show', $laporan->id_laporan)
+        );
+    }
+
+    /**
+     * Mengirim notifikasi hasil verifikasi BAST ke seluruh petugas PUPR.
+     */
+    private function notifyPuprOfficers(
+        Laporan $laporan,
+        string $type,
+        string $title,
+        string $message,
+        string $url,
+    ): void {
+        $petugasPupr = Pengguna::where('id_peran', Pengguna::PERAN_PUPR)->get();
+        if ($petugasPupr->isEmpty()) {
+            return;
         }
+
+        Notification::send($petugasPupr, new LaporanPUPRNotification(
+            $type,
+            $title,
+            $message,
+            $laporan->id_laporan,
+            $url
+        ));
     }
 }

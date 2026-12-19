@@ -4,93 +4,126 @@ namespace App\Http\Controllers\Kecamatan;
 
 use App\Http\Controllers\Controller;
 use App\Models\Laporan;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request)
+    private const PRIORITY_QUEUE_LIMIT = 6;
+
+    private const SLA_ALERT_LIMIT = 3;
+
+    /**
+     * Menampilkan dashboard admin kecamatan beserta ringkasan KPI dan antrean prioritas.
+     */
+    public function index(Request $request): View
     {
-        $timeFilter = $request->query('waktu', 'all');
-
-        $applyTimeFilter = function ($query) use ($timeFilter) {
-            return match ($timeFilter) {
-                'hari_ini', 'today' => $query->whereDate('created_at', now()->today()),
-                'kemarin', 'yesterday' => $query->whereDate('created_at', now()->subDay()->toDateString()),
-                '1_minggu', 'minggu_ini', 'week' => $query->where('created_at', '>=', now()->subDays(7)->startOfDay()),
-                '1_bulan', 'bulan_ini', 'month' => $query->where('created_at', '>=', now()->subDays(30)->startOfDay()),
-                default => $query,
-            };
-        };
-
-        // KPI Counters — menggunakan tabel laporan warga
-        // id_status: 1=Menunggu Validasi, 2=Diproses, 3=Selesai, 4=Ditolak
-        $menungguValidasiCount = $applyTimeFilter(Laporan::where('id_status', 1))->count()
-            + $applyTimeFilter(Laporan::where('status_bast', 'MENUNGGU_VERIFIKASI'))->count();
-
-        $terverifikasiCount = $applyTimeFilter(
-            Laporan::where('id_status', 2)->where(function ($q) {
-                $q->whereNull('status_bast')->orWhere('status_bast', 'DITOLAK');
-            })
-        )->count();
-
-        $ditolakCount = $applyTimeFilter(Laporan::where('id_status', 4))->count();
-
-        $perluTindakanCount = $applyTimeFilter(
-            Laporan::where('tingkat_bahaya', 'Bahaya Tinggi')->where('id_status', 1)
-        )->count();
-
-        // Priority validation queue (Menunggu validasi, sorted by urgency)
-        $priorityReports = $applyTimeFilter(
-            Laporan::with(['pengguna', 'jalan.desa', 'kategori', 'status'])->where('id_status', 1)
-        )->orderByRaw("CASE
-                WHEN tingkat_bahaya = 'Bahaya Tinggi' THEN 1
-                WHEN tingkat_bahaya = 'Sedang' THEN 2
-                ELSE 3
-            END")
-            ->orderBy('created_at', 'desc')
-            ->take(6)
-            ->get();
-
-        // SLA Warning: laporan bahaya tinggi yang belum divalidasi
-        $slaAlerts = $applyTimeFilter(
-            Laporan::with(['pengguna', 'jalan', 'kategori'])
-                ->where('tingkat_bahaya', 'Bahaya Tinggi')
-                ->where('id_status', 1)
-        )->take(3)->get();
-
-        $totalResolvedRuas = $applyTimeFilter(
-            Laporan::where('id_status', 3)->where(function ($q) {
-                $q->where('status_bast', 'DIVERIFIKASI')
-                    ->orWhereNull('status_bast');
-            })
-        )->count();
-
-        // Kirim collection kosong agar view tidak error (Village tidak digunakan lagi)
-        $villages = collect();
-
-        $filterLabel = match ($timeFilter) {
-            'hari_ini', 'today' => 'Hari Ini',
-            'kemarin', 'yesterday' => 'Kemarin',
-            '1_minggu', 'minggu_ini', 'week' => '1 Minggu Terakhir',
-            '1_bulan', 'bulan_ini', 'month' => 'Sebulan Terakhir',
-            default => 'Semua Waktu',
-        };
+        $timeFilter = (string) $request->query('waktu', 'all');
+        $priorityReports = $this->getPriorityReports($timeFilter);
 
         if ($request->ajax()) {
             return view('kecamatan.partials.antrean_list', compact('priorityReports'));
         }
 
-        return view('kecamatan.dashboard', compact(
-            'perluTindakanCount',
-            'menungguValidasiCount',
-            'terverifikasiCount',
-            'ditolakCount',
-            'priorityReports',
-            'slaAlerts',
-            'totalResolvedRuas',
-            'villages',
-            'timeFilter',
-            'filterLabel'
-        ));
+        $metrics = $this->getDashboardMetrics($timeFilter);
+        $slaAlerts = $this->getSlaAlerts($timeFilter);
+        $filterLabel = Laporan::timeFilterLabel($timeFilter);
+
+        return view('kecamatan.dashboard', [
+            'perluTindakanCount' => $metrics['perluTindakanCount'],
+            'menungguValidasiCount' => $metrics['menungguValidasiCount'],
+            'terverifikasiCount' => $metrics['terverifikasiCount'],
+            'ditolakCount' => $metrics['ditolakCount'],
+            'totalResolvedRuas' => $metrics['totalResolvedRuas'],
+            'priorityReports' => $priorityReports,
+            'slaAlerts' => $slaAlerts,
+            'timeFilter' => $timeFilter,
+            'filterLabel' => $filterLabel,
+        ]);
+    }
+
+    /**
+     * Menghitung ringkasan angka KPI pada dashboard kecamatan sesuai filter waktu.
+     *
+     * @return array{
+     *     menungguValidasiCount: int,
+     *     terverifikasiCount: int,
+     *     ditolakCount: int,
+     *     perluTindakanCount: int,
+     *     totalResolvedRuas: int
+     * }
+     */
+    private function getDashboardMetrics(string $timeFilter): array
+    {
+        $menungguValidasiCount = Laporan::createdWithinTimeFilter($timeFilter)
+            ->where('id_status', Laporan::STATUS_MENUNGGU)
+            ->count()
+            + Laporan::createdWithinTimeFilter($timeFilter)
+                ->where('status_bast', Laporan::BAST_MENUNGGU)
+                ->count();
+
+        $terverifikasiCount = Laporan::createdWithinTimeFilter($timeFilter)
+            ->where('id_status', Laporan::STATUS_DIPROSES)
+            ->where(function ($query): void {
+                $query->whereNull('status_bast')
+                    ->orWhere('status_bast', Laporan::BAST_DITOLAK);
+            })
+            ->count();
+
+        $ditolakCount = Laporan::createdWithinTimeFilter($timeFilter)
+            ->where('id_status', Laporan::STATUS_DITOLAK)
+            ->count();
+
+        $perluTindakanCount = Laporan::createdWithinTimeFilter($timeFilter)
+            ->where('tingkat_bahaya', Laporan::BAHAYA_TINGGI)
+            ->where('id_status', Laporan::STATUS_MENUNGGU)
+            ->count();
+
+        $totalResolvedRuas = Laporan::createdWithinTimeFilter($timeFilter)
+            ->where('id_status', Laporan::STATUS_SELESAI)
+            ->where(function ($query): void {
+                $query->where('status_bast', Laporan::BAST_DIVERIFIKASI)
+                    ->orWhereNull('status_bast');
+            })
+            ->count();
+
+        return [
+            'menungguValidasiCount' => $menungguValidasiCount,
+            'terverifikasiCount' => $terverifikasiCount,
+            'ditolakCount' => $ditolakCount,
+            'perluTindakanCount' => $perluTindakanCount,
+            'totalResolvedRuas' => $totalResolvedRuas,
+        ];
+    }
+
+    /**
+     * Mengambil daftar antrean validasi prioritas yang diurutkan berdasarkan tingkat bahaya.
+     *
+     * @return Collection<int, Laporan>
+     */
+    private function getPriorityReports(string $timeFilter): Collection
+    {
+        return Laporan::with(['pengguna', 'jalan.desa', 'kategori', 'status'])
+            ->createdWithinTimeFilter($timeFilter)
+            ->where('id_status', Laporan::STATUS_MENUNGGU)
+            ->orderByUrgency()
+            ->take(self::PRIORITY_QUEUE_LIMIT)
+            ->get();
+    }
+
+    /**
+     * Mengambil daftar laporan bahaya tinggi yang masih menunggu validasi untuk peringatan SLA.
+     *
+     * @return Collection<int, Laporan>
+     */
+    private function getSlaAlerts(string $timeFilter): Collection
+    {
+        return Laporan::with(['pengguna', 'jalan', 'kategori'])
+            ->createdWithinTimeFilter($timeFilter)
+            ->where('tingkat_bahaya', Laporan::BAHAYA_TINGGI)
+            ->where('id_status', Laporan::STATUS_MENUNGGU)
+            ->take(self::SLA_ALERT_LIMIT)
+            ->get();
     }
 }

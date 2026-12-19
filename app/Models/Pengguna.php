@@ -11,6 +11,14 @@ class Pengguna extends Model
 {
     use HasApiTokens, Notifiable;
 
+    public const PERAN_WARGA = 1;
+
+    public const PERAN_KECAMATAN = 2;
+
+    public const PERAN_PUPR = 3;
+
+    public const PERAN_MANDOR = 5;
+
     protected $table = 'pengguna';
 
     protected $primaryKey = 'id_pengguna';

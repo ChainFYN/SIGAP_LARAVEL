@@ -1,0 +1,4 @@
+﻿No syntax errors detected in C:\laragon\www\projectsmt3\form_data\app\Http\Controllers\Kecamatan\BastController.php
+No syntax errors detected in C:\laragon\www\projectsmt3\form_data\app\Http\Controllers\Kecamatan\DashboardController.php
+No syntax errors detected in C:\laragon\www\projectsmt3\form_data\app\Http\Controllers\Kecamatan\ReportController.php
+No syntax errors detected in C:\laragon\www\projectsmt3\form_data\app\Http\Controllers\Kecamatan\ValidationController.php
